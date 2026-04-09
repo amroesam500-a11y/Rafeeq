@@ -1,4 +1,13 @@
-const BASE_URL = `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`;
+function getBaseUrl(): string {
+  const domain = process.env.EXPO_PUBLIC_DOMAIN;
+  if (domain) return `https://${domain}/api`;
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return `${window.location.origin}/api`;
+  }
+  return "/api";
+}
+
+const BASE_URL = getBaseUrl();
 
 interface Message {
   role: "user" | "assistant";
