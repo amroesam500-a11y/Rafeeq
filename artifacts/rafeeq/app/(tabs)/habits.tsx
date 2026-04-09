@@ -16,7 +16,7 @@ import { useColors } from "@/hooks/useColors";
 import { useRafeeq } from "@/context/RafeeqContext";
 import { BAD_HABITS, BADGES, HABITS, SWIPE_CARDS, WEEK_JOURNAL_QUESTIONS } from "@/constants/data";
 import { Storage } from "@/services/storage";
-import { analyzeJournal } from "@/services/claude";
+import { analyzeJournal, generateHabitInsight } from "@/services/claude";
 
 type FeatherName = ComponentProps<typeof Feather>["name"];
 
@@ -143,6 +143,8 @@ export default function HabitsScreen() {
   const colors = useColors();
   const rafeeq = useRafeeq();
   const [tab, setTab] = useState<"good" | "journal" | "bad" | "swipe" | "badges">("good");
+  const [habitInsight, setHabitInsight] = useState("");
+  const [loadingInsight, setLoadingInsight] = useState(false);
   const [swipeProgress, setSwipeProgress] = useState<Record<string, "accepted" | "working">>({});
   const [mood, setMood] = useState("🙂");
   const [energy, setEnergy] = useState(3);
@@ -305,6 +307,30 @@ export default function HabitsScreen() {
                 {rafeeq.combo >= 3 ? ` — الكومبو ×${rafeeq.combo} يضاعف XP! 🔥` : ""}
               </Text>
             </View>
+            {habitInsight ? (
+              <View style={[styles.aiResponse, { backgroundColor: colors.goldGlow, borderColor: colors.gold, marginTop: 12 }]}>
+                <Text style={[styles.aiResponseLabel, { color: colors.gold }]}>رفيق يلاحظ:</Text>
+                <Text style={[styles.aiResponseText, { color: colors.textPrimary }]}>{habitInsight}</Text>
+              </View>
+            ) : (
+              Object.values(rafeeq.habits).filter(h => h.done).length > 0 && (
+                <TouchableOpacity
+                  style={[styles.saveBtn, { backgroundColor: loadingInsight ? colors.surface2 : colors.surface1, borderColor: colors.goldBorder, borderWidth: 1, marginTop: 12 }]}
+                  onPress={async () => {
+                    setLoadingInsight(true);
+                    const habitsData = HABITS.map(h => ({ text: h.text, done: rafeeq.habits[h.id]?.done ?? false }));
+                    const insight = await generateHabitInsight(habitsData, rafeeq.streak);
+                    setHabitInsight(insight);
+                    setLoadingInsight(false);
+                  }}
+                  disabled={loadingInsight}
+                >
+                  <Text style={{ color: loadingInsight ? colors.textMuted : colors.gold, fontWeight: "bold" }}>
+                    {loadingInsight ? "رفيق يحلل عاداتك..." : "🤖 اطلب تحليل رفيق"}
+                  </Text>
+                </TouchableOpacity>
+              )
+            )}
           </View>
         )}
 

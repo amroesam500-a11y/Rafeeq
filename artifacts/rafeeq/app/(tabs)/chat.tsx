@@ -140,6 +140,27 @@ export default function ChatScreen() {
     setTimeout(() => flatRef.current?.scrollToEnd({ animated: true }), 100);
   }, []);
 
+  const typewriterRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const typewriterStream = useCallback((
+    fullText: string,
+    onUpdate: (partial: string) => void,
+    onDone: () => void
+  ) => {
+    let idx = 0;
+    const CHUNK = 3;
+    const DELAY = 18;
+    if (typewriterRef.current) clearInterval(typewriterRef.current);
+    typewriterRef.current = setInterval(() => {
+      idx = Math.min(idx + CHUNK, fullText.length);
+      onUpdate(fullText.slice(0, idx));
+      if (idx >= fullText.length) {
+        if (typewriterRef.current) clearInterval(typewriterRef.current);
+        onDone();
+      }
+    }, DELAY);
+  }, []);
+
   const send = useCallback(async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
@@ -168,22 +189,39 @@ export default function ChatScreen() {
       .slice(-12)
       .map(m => ({ role: m.role as "user" | "assistant", content: m.content }));
 
-    const response = await callClaude(apiMessages, systemPrompt, 250);
+    const fullResponse = await callClaude(apiMessages, systemPrompt, 250);
+    setLoading(false);
 
-    const assistantMsg: Message = {
+    const streamingMsg: Message = {
       role: "assistant",
-      content: response,
+      content: "",
       timestamp: Date.now(),
       mode,
     };
 
-    const final = [...newMessages, assistantMsg];
-    setMessages(final);
-    await Storage.setChat(final);
-    setLoading(false);
+    const withStreaming = [...newMessages, streamingMsg];
+    setMessages(withStreaming);
     scrollToBottom();
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  }, [input, loading, messages, mode, rafeeq, scrollToBottom]);
+
+    typewriterStream(
+      fullResponse,
+      (partial) => {
+        setMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1] = { ...updated[updated.length - 1], content: partial };
+          return updated;
+        });
+        scrollToBottom();
+      },
+      async () => {
+        const finalMsg: Message = { role: "assistant", content: fullResponse, timestamp: Date.now(), mode };
+        const final = [...newMessages, finalMsg];
+        setMessages(final);
+        await Storage.setChat(final);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    );
+  }, [input, loading, messages, mode, rafeeq, scrollToBottom, typewriterStream]);
 
   const saveQuote = useCallback(async (text: string) => {
     const quotes = await Storage.getSavedQuotes();

@@ -40,6 +40,41 @@ function formatTime(seconds: number) {
   return `${pad(m)}:${pad(s)}`;
 }
 
+function FireAnimation({ intensity }: { intensity: number }) {
+  const flames = [useRef(new Animated.Value(0)).current, useRef(new Animated.Value(0)).current, useRef(new Animated.Value(0)).current];
+  const sizes = [20 + intensity * 18, 26 + intensity * 22, 18 + intensity * 14];
+
+  useEffect(() => {
+    flames.forEach((f, i) => {
+      const loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(f, { toValue: 1, duration: 600 + i * 200, useNativeDriver: true }),
+          Animated.timing(f, { toValue: 0.6, duration: 400 + i * 100, useNativeDriver: true }),
+        ])
+      );
+      loop.start();
+      return () => loop.stop();
+    });
+  }, [intensity]);
+
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "center", gap: 4, marginBottom: 8 }}>
+      {flames.map((f, i) => (
+        <Animated.Text
+          key={i}
+          style={{
+            fontSize: sizes[i],
+            opacity: f,
+            transform: [{ translateY: f.interpolate({ inputRange: [0.6, 1], outputRange: [3, -3] }) }],
+          }}
+        >
+          🔥
+        </Animated.Text>
+      ))}
+    </View>
+  );
+}
+
 function CircleTimer({ progress, color }: { progress: number; color: string }) {
   const size = 220;
 
@@ -150,11 +185,19 @@ export default function FocusScreen() {
   const [showRitual, setShowRitual] = useState(false);
   const [ritualStep, setRitualStep] = useState(0);
   const [pulseCount, setPulseCount] = useState(0);
+  const [mysteryBoxAvailable, setMysteryBoxAvailable] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    Storage.getFocusSessions().then(s => setSessions(s));
+    Storage.getFocusSessions().then(async s => {
+      setSessions(s);
+      const boxes = await Storage.getMysteryBoxes();
+      const today = new Date().toISOString().split("T")[0];
+      const openedToday = boxes.some(b => b.date === today && b.opened);
+      const dayOfMonth = new Date().getDate();
+      setMysteryBoxAvailable(!openedToday && (dayOfMonth % 3 === 0 || s.length % 3 === 0));
+    });
   }, []);
 
   useEffect(() => {
@@ -340,6 +383,8 @@ export default function FocusScreen() {
           editable={!running}
         />
 
+        {running && <FireAnimation intensity={Math.min(3, Math.floor(progress * 4))} />}
+
         <View style={styles.timerSection}>
           <Animated.View style={{ transform: [{ scale: pulseAnim }], alignItems: "center" }}>
             <CircleTimer progress={1 - progress} color={timerColor} />
@@ -424,15 +469,28 @@ export default function FocusScreen() {
         )}
 
         <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginTop: 20 }]}>صندوق الأسرار 📦</Text>
-        {!mysteryContent ? (
-          <MysteryBox onOpen={setMysteryContent} />
+        {!mysteryBoxAvailable && !mysteryContent ? (
+          <View style={[styles.mysteryReveal, { backgroundColor: colors.surface1, borderColor: colors.border, padding: 20 }]}>
+            <Text style={{ fontSize: 32, textAlign: "center" }}>🔒</Text>
+            <Text style={{ color: colors.textMuted, textAlign: "center", marginTop: 8, fontSize: 13 }}>
+              الصندوق يُفتح كل 3 أيام. أكمل جلساتك وعد لاحقاً!
+            </Text>
+          </View>
+        ) : !mysteryContent ? (
+          <MysteryBox onOpen={async (content) => {
+            setMysteryContent(content);
+            const today = new Date().toISOString().split("T")[0];
+            const boxes = await Storage.getMysteryBoxes();
+            await Storage.setMysteryBoxes([...boxes, { date: today, contentType: content.type, opened: true }]);
+            setMysteryBoxAvailable(false);
+          }} />
         ) : (
           <View style={[styles.mysteryReveal, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
             <Feather name={getMysteryIcon(mysteryContent.icon)} size={36} color={colors.gold} />
             <Text style={[styles.mysteryRevealTitle, { color: colors.gold }]}>{mysteryContent.title}</Text>
             <Text style={[styles.mysteryRevealText, { color: colors.textPrimary }]}>{mysteryContent.content}</Text>
             <TouchableOpacity onPress={() => setMysteryContent(null)} style={{ marginTop: 12 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 12 }}>فتح آخر ←</Text>
+              <Text style={{ color: colors.textMuted, fontSize: 12 }}>إغلاق ✕</Text>
             </TouchableOpacity>
           </View>
         )}
