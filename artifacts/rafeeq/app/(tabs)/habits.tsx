@@ -14,7 +14,7 @@ import * as Haptics from "expo-haptics";
 
 import { useColors } from "@/hooks/useColors";
 import { useRafeeq } from "@/context/RafeeqContext";
-import { BAD_HABITS, BADGES, SWIPE_CARDS, WEEK_JOURNAL_QUESTIONS } from "@/constants/data";
+import { BAD_HABITS, BADGES, HABITS, SWIPE_CARDS, WEEK_JOURNAL_QUESTIONS } from "@/constants/data";
 import { Storage } from "@/services/storage";
 import { analyzeJournal } from "@/services/claude";
 
@@ -142,7 +142,7 @@ function BadgesSection({ badges }: { badges: string[] }) {
 export default function HabitsScreen() {
   const colors = useColors();
   const rafeeq = useRafeeq();
-  const [tab, setTab] = useState<"journal" | "bad" | "swipe" | "badges">("journal");
+  const [tab, setTab] = useState<"good" | "journal" | "bad" | "swipe" | "badges">("good");
   const [swipeProgress, setSwipeProgress] = useState<Record<string, "accepted" | "working">>({});
   const [mood, setMood] = useState("🙂");
   const [energy, setEnergy] = useState(3);
@@ -207,6 +207,7 @@ export default function HabitsScreen() {
 
       <View style={styles.tabRow}>
         {([
+          { id: "good", label: "العادات" },
           { id: "journal", label: "يوميات" },
           { id: "bad", label: "السلبيات" },
           { id: "swipe", label: "تحديات" },
@@ -226,6 +227,87 @@ export default function HabitsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.container, { paddingBottom: 100 }]} showsVerticalScrollIndicator={false}>
+        {tab === "good" && (
+          <View>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginBottom: 0 }]}>العادات اليومية 💪</Text>
+              <View style={[styles.comboChip, {
+                backgroundColor: rafeeq.combo >= 3 ? colors.goldGlow : colors.surface1,
+                borderColor: rafeeq.combo >= 3 ? colors.gold : colors.border,
+              }]}>
+                <Text style={{ color: rafeeq.combo >= 3 ? colors.gold : colors.textMuted, fontSize: 12, fontWeight: "bold" }}>
+                  ×{rafeeq.combo} كومبو {rafeeq.combo >= 5 ? "🔥🔥" : rafeeq.combo >= 3 ? "🔥" : ""}
+                </Text>
+              </View>
+            </View>
+            <View style={[styles.heatmapRow, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
+              <Text style={[styles.heatmapLabel, { color: colors.textMuted }]}>آخر 7 أيام</Text>
+              <View style={styles.heatmapDots}>
+                {Array.from({ length: 7 }).map((_, i) => {
+                  const d = Math.max(1, rafeeq.day - (6 - i));
+                  const isDone = d < rafeeq.day;
+                  const isToday = d === rafeeq.day;
+                  return (
+                    <View
+                      key={i}
+                      style={[styles.heatDot, {
+                        backgroundColor: isDone ? colors.gold : isToday ? colors.gold + "44" : colors.surface3,
+                        borderWidth: isToday ? 1 : 0,
+                        borderColor: colors.gold,
+                      }]}
+                    />
+                  );
+                })}
+              </View>
+            </View>
+            {HABITS.map((habit, idx) => {
+              const state = rafeeq.habits[habit.id];
+              const done = state?.done ?? false;
+              const xpMultiplier = rafeeq.combo >= 5 ? 2 : rafeeq.combo >= 3 ? 1.5 : 1;
+              return (
+                <TouchableOpacity
+                  key={habit.id}
+                  style={[styles.goodHabitRow, {
+                    backgroundColor: done ? colors.goldGlow : colors.surface1,
+                    borderColor: done ? colors.gold : colors.border,
+                  }]}
+                  onPress={async () => {
+                    if (done) return;
+                    await rafeeq.completeHabit(habit.id);
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.habitCheck, {
+                    backgroundColor: done ? colors.gold : "transparent",
+                    borderColor: done ? colors.gold : colors.border,
+                  }]}>
+                    {done && <Feather name="check" size={14} color="#0d0d0f" />}
+                  </View>
+                  <Text style={[styles.habitIcon]}>{habit.icon}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.habitText, { color: done ? colors.gold : colors.textPrimary }]}>{habit.text}</Text>
+                    {done && rafeeq.combo >= 2 && (
+                      <Text style={{ fontSize: 10, color: colors.gold, marginTop: 2 }}>
+                        +{Math.round(habit.points * xpMultiplier)} XP (×{xpMultiplier} كومبو)
+                      </Text>
+                    )}
+                  </View>
+                  {!done && (
+                    <Text style={{ color: colors.textMuted, fontSize: 11 }}>+{habit.points} XP</Text>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+            <View style={[styles.infoBox, { backgroundColor: colors.surface1, borderColor: colors.goldBorder, marginTop: 12 }]}>
+              <Text style={{ color: colors.textMuted, fontSize: 12, textAlign: "center" }}>
+                {Object.values(rafeeq.habits).filter(h => h.done).length}/{HABITS.length} عادة مكتملة اليوم
+                {rafeeq.combo >= 3 ? ` — الكومبو ×${rafeeq.combo} يضاعف XP! 🔥` : ""}
+              </Text>
+            </View>
+          </View>
+        )}
+
         {tab === "journal" && (
           <View>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>مراجعة اليوم 🌙</Text>
@@ -375,4 +457,13 @@ const styles = StyleSheet.create({
   badgeDesc: { fontSize: 10, textAlign: "center" },
   subTitle: { fontSize: 13, marginBottom: 8, fontStyle: "italic" },
   emptyText: { fontSize: 13, textAlign: "center", marginBottom: 16 },
+  comboChip: { borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5, borderWidth: 1 },
+  heatmapRow: { borderRadius: 12, padding: 12, borderWidth: 1, marginBottom: 14, flexDirection: "row", alignItems: "center", gap: 12 },
+  heatmapLabel: { fontSize: 11, flexShrink: 0 },
+  heatmapDots: { flexDirection: "row", gap: 6, flex: 1, justifyContent: "flex-end" },
+  heatDot: { width: 26, height: 26, borderRadius: 6 },
+  goodHabitRow: { flexDirection: "row", alignItems: "center", borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1, gap: 10 },
+  habitCheck: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  habitIcon: { fontSize: 20 },
+  habitText: { fontSize: 13, textAlign: "right", flex: 1 },
 });

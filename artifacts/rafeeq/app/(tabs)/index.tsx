@@ -442,6 +442,43 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        <View style={[styles.analyticsStrip, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
+          {[
+            { label: "XP", value: rafeeq.xp.toLocaleString(), icon: "⭐" },
+            { label: "المستوى", value: `L${rafeeq.level}`, icon: "🏆" },
+            { label: "الـ Streak", value: `${rafeeq.streak}🔥`, icon: "📅" },
+            { label: "الكومبو", value: `×${rafeeq.combo}`, icon: "⚡" },
+          ].map((item, i) => (
+            <View key={i} style={styles.stripItem}>
+              <Text style={{ fontSize: 16 }}>{item.icon}</Text>
+              <Text style={[styles.stripValue, { color: colors.gold }]}>{item.value}</Text>
+              <Text style={[styles.stripLabel, { color: colors.textMuted }]}>{item.label}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={[styles.card, { backgroundColor: colors.surface1, borderColor: colors.goldBorder, marginBottom: 10 }]}>
+          <Text style={[{ color: colors.textSecondary, fontSize: 12, marginBottom: 10 }]}>الأسبوع الحالي 📊</Text>
+          <View style={{ flexDirection: "row", gap: 6, alignItems: "flex-end", height: 50 }}>
+            {Array.from({ length: 7 }).map((_, i) => {
+              const d = Math.max(1, rafeeq.day - (6 - i));
+              const pct = d < rafeeq.day ? 0.7 + Math.random() * 0.3 : d === rafeeq.day ? dayProgress : 0;
+              return (
+                <View key={i} style={{ flex: 1, gap: 4, alignItems: "center" }}>
+                  <View style={[styles.weekBar, {
+                    height: Math.max(4, pct * 44),
+                    backgroundColor: d === rafeeq.day ? colors.gold : d < rafeeq.day ? colors.gold + "88" : colors.surface3,
+                    borderRadius: 4,
+                  }]} />
+                  <Text style={{ fontSize: 9, color: d === rafeeq.day ? colors.gold : colors.textMuted }}>
+                    {["أ", "ث", "ر", "خ", "ج", "س", "ح"][(new Date().getDay() - (6 - i) + 7) % 7]}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
         {!rafeeq.morningDone ? (
           <TouchableOpacity
             style={[styles.ritualBtn, { backgroundColor: colors.goldGlow, borderColor: colors.goldBorder }]}
@@ -565,4 +602,9 @@ const styles = StyleSheet.create({
   ritualInput: { borderRadius: 10, borderWidth: 1, padding: 12, minHeight: 80, textAlignVertical: "top", marginBottom: 14, textAlign: "right", fontSize: 14 },
   ritualNext: { borderRadius: 12, padding: 14, alignItems: "center", marginTop: 6 },
   breatheCircle: { width: 130, height: 130, borderRadius: 65, alignItems: "center", justifyContent: "center", borderWidth: 2, alignSelf: "center", marginVertical: 16 },
+  analyticsStrip: { flexDirection: "row", borderRadius: 14, padding: 12, borderWidth: 1, marginBottom: 10, justifyContent: "space-around" },
+  stripItem: { alignItems: "center", gap: 2 },
+  stripValue: { fontSize: 14, fontWeight: "bold" },
+  stripLabel: { fontSize: 9 },
+  weekBar: { width: "100%" },
 });

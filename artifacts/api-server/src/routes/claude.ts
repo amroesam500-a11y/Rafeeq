@@ -9,6 +9,8 @@ const MAX_MESSAGES_PER_REQUEST = 20;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 
+const APP_SECRET = process.env.RAFEEQ_APP_SECRET ?? "rafeeq-internal-v1";
+
 const ipRequestMap = new Map<string, { count: number; windowStart: number }>();
 
 function getClientIp(req: Request): string {
@@ -31,8 +33,13 @@ function isRateLimited(ip: string): boolean {
 
 router.post("/claude/chat", async (req, res) => {
   try {
-    const ip = getClientIp(req);
+    const appKey = req.headers["x-rafeeq-key"] ?? req.body?.appKey;
+    if (appKey !== APP_SECRET) {
+      res.status(401).json({ error: "غير مصرح" });
+      return;
+    }
 
+    const ip = getClientIp(req);
     if (isRateLimited(ip)) {
       res.status(429).json({ error: "طلبات كثيرة. انتظر دقيقة وحاول مجدداً." });
       return;
@@ -42,6 +49,7 @@ router.post("/claude/chat", async (req, res) => {
       messages: Array<{ role: "user" | "assistant"; content: string }>;
       systemPrompt?: string;
       maxTokens?: number;
+      appKey?: string;
     };
 
     if (!messages || !Array.isArray(messages)) {

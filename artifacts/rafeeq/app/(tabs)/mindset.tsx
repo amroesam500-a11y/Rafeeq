@@ -251,14 +251,58 @@ function VisionSection() {
   );
 }
 
+function MindsetMeter({ accepted, total, colors }: { accepted: number; total: number; colors: ReturnType<typeof import("@/hooks/useColors").useColors> }) {
+  const pct = total > 0 ? accepted / total : 0;
+  const anim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(anim, { toValue: pct, duration: 1000, useNativeDriver: false }).start();
+  }, [pct]);
+
+  const size = 160;
+  const strokeWidth = 14;
+  const level =
+    pct < 0.2 ? { label: "مبتدئ 🌱", color: "#6b7280" }
+    : pct < 0.5 ? { label: "متطور 🔥", color: "#f59e0b" }
+    : pct < 0.8 ? { label: "متقدم ⚡", color: "#c8a84b" }
+    : { label: "محترف 👑", color: "#ffd700" };
+
+  return (
+    <View style={{ alignItems: "center", marginBottom: 16 }}>
+      <View style={{ width: size, height: size - 20, alignItems: "center", justifyContent: "center" }}>
+        <View style={{
+          width: size, height: size, borderRadius: size / 2,
+          borderWidth: strokeWidth, borderColor: colors.surface3,
+          position: "absolute",
+        }} />
+        <View style={{
+          width: size, height: size, borderRadius: size / 2,
+          borderWidth: strokeWidth, borderColor: level.color,
+          position: "absolute",
+          opacity: pct,
+        }} />
+        <View style={{ alignItems: "center" }}>
+          <Text style={{ color: level.color, fontSize: 28, fontWeight: "bold" }}>{Math.round(pct * 100)}%</Text>
+          <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 2 }}>{level.label}</Text>
+        </View>
+      </View>
+      <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}>
+        {accepted} من {total} معتقد تم تحويله
+      </Text>
+    </View>
+  );
+}
+
 export default function MindsetScreen() {
   const colors = useColors();
   const rafeeq = useRafeeq();
   const [acceptedBeliefs, setAcceptedBeliefs] = useState<string[]>([]);
-  const [tab, setTab] = useState<"beliefs" | "vision" | "analytics">("beliefs");
+  const [savedQuotes, setSavedQuotes] = useState<Array<{ text: string; timestamp: number }>>([]);
+  const [tab, setTab] = useState<"beliefs" | "vision" | "analytics" | "quotes">("beliefs");
 
   useEffect(() => {
     Storage.getBeliefAccepted().then(setAcceptedBeliefs);
+    Storage.getSavedQuotes().then(setSavedQuotes);
   }, []);
 
   const handleAcceptBelief = useCallback(async (id: string) => {
@@ -281,6 +325,7 @@ export default function MindsetScreen() {
           { id: "beliefs", label: "المعتقدات" },
           { id: "vision", label: "رؤيتي" },
           { id: "analytics", label: "التحليل" },
+          { id: "quotes", label: "اقتباساتي" },
         ] as const).map(t => (
           <TouchableOpacity
             key={t.id}
@@ -298,6 +343,7 @@ export default function MindsetScreen() {
       <ScrollView contentContainerStyle={[styles.container, { paddingBottom: 100 }]} showsVerticalScrollIndicator={false}>
         {tab === "beliefs" && (
           <View>
+            <MindsetMeter accepted={acceptedBeliefs.length} total={BELIEF_CARDS.length} colors={colors} />
             <View style={[styles.beliefsHeader, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
               <Text style={[styles.beliefsHeaderText, { color: colors.textSecondary }]}>
                 اضغط على البطاقة لقلب المعتقد. {acceptedBeliefs.length}/{BELIEF_CARDS.length} مقبول.
@@ -335,6 +381,42 @@ export default function MindsetScreen() {
                 </View>
               ))}
             </View>
+          </View>
+        )}
+
+        {tab === "quotes" && (
+          <View>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>اقتباساتي المحفوظة 💎</Text>
+            {savedQuotes.length === 0 ? (
+              <View style={[styles.beliefsHeader, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
+                <Text style={[styles.beliefsHeaderText, { color: colors.textMuted }]}>
+                  اضغط مطولاً على أي رد من رفيق في المحادثة لحفظه هنا.
+                </Text>
+              </View>
+            ) : (
+              savedQuotes.slice().reverse().map((q, i) => (
+                <View
+                  key={i}
+                  style={{
+                    backgroundColor: colors.goldGlow,
+                    borderColor: colors.gold + "44",
+                    borderLeftWidth: 3,
+                    borderLeftColor: colors.gold,
+                    marginBottom: 12,
+                    borderRadius: 14,
+                    padding: 14,
+                    borderWidth: 1,
+                  }}
+                >
+                  <Text style={{ fontSize: 13, color: colors.textPrimary, lineHeight: 22, textAlign: "right" }}>
+                    "{q.text}"
+                  </Text>
+                  <Text style={{ fontSize: 10, color: colors.textMuted, marginTop: 8, textAlign: "right" }}>
+                    {new Date(q.timestamp).toLocaleDateString("ar-SA")}
+                  </Text>
+                </View>
+              ))
+            )}
           </View>
         )}
       </ScrollView>

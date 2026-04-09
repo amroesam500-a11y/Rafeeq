@@ -8,6 +8,7 @@ function getBaseUrl(): string {
 }
 
 const BASE_URL = getBaseUrl();
+const APP_KEY = process.env.EXPO_PUBLIC_RAFEEQ_KEY ?? "rafeeq-internal-v1";
 
 interface Message {
   role: "user" | "assistant";
@@ -22,7 +23,7 @@ export async function callClaude(
   try {
     const response = await fetch(`${BASE_URL}/claude/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-rafeeq-key": APP_KEY },
       body: JSON.stringify({ messages, systemPrompt, maxTokens }),
     });
     if (!response.ok) {
