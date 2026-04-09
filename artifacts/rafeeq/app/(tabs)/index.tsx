@@ -228,7 +228,7 @@ function MorningRitualModal({ visible, onClose }: { visible: boolean; onClose: (
               style={[styles.ritualInput, { color: colors.textPrimary, borderColor: colors.goldBorder }]}
               value={inputText}
               onChangeText={setInputText}
-              placeholder={(currentStep as any).placeholder ?? ""}
+              placeholder={"placeholder" in currentStep ? currentStep.placeholder : ""}
               placeholderTextColor={colors.textMuted}
               multiline
             />

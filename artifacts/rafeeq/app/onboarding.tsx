@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { type ComponentProps, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
@@ -18,6 +18,8 @@ import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
 import { useRafeeq } from "@/context/RafeeqContext";
 import { Storage } from "@/services/storage";
+
+type FeatherName = ComponentProps<typeof Feather>["name"];
 
 const { width: W, height: H } = Dimensions.get("window");
 
@@ -54,7 +56,7 @@ const STEPS = [
   },
 ];
 
-const FEATURES = [
+const FEATURES: Array<{ icon: FeatherName; text: string }> = [
   { icon: "check-square", text: "10 عادات يومية تبني الثروة" },
   { icon: "target", text: "ساحة تركيز مع وحش اليوم" },
   { icon: "message-circle", text: "رفيق AI يحوّل شكواك لخطة" },
@@ -127,7 +129,7 @@ export default function OnboardingScreen() {
             <View style={styles.featuresContainer}>
               {FEATURES.map((f, i) => (
                 <View key={i} style={[styles.featureRow, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
-                  <Feather name={f.icon as any} size={16} color={colors.gold} />
+                  <Feather name={f.icon} size={16} color={colors.gold} />
                   <Text style={[styles.featureText, { color: colors.textPrimary }]}>{f.text}</Text>
                 </View>
               ))}
@@ -162,13 +164,15 @@ export default function OnboardingScreen() {
                 <Text style={[styles.aiBubbleAuthor, { color: colors.textMuted }]}>— رفيق AI</Text>
               </View>
               <View style={[styles.modeRow]}>
-                {[
-                  { icon: "heart", label: "رفيق دافئ" },
-                  { icon: "zap", label: "تحدٍّ" },
-                  { icon: "list", label: "خطة عملية" },
-                ].map(m => (
+                {(
+                  [
+                    { icon: "heart" as FeatherName, label: "رفيق دافئ" },
+                    { icon: "zap" as FeatherName, label: "تحدٍّ" },
+                    { icon: "list" as FeatherName, label: "خطة عملية" },
+                  ]
+                ).map(m => (
                   <View key={m.label} style={[styles.modeChip, { backgroundColor: colors.goldGlow, borderColor: colors.goldBorder }]}>
-                    <Feather name={m.icon as any} size={12} color={colors.gold} />
+                    <Feather name={m.icon} size={12} color={colors.gold} />
                     <Text style={[styles.modeChipText, { color: colors.gold }]}>{m.label}</Text>
                   </View>
                 ))}

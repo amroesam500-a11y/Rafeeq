@@ -3,6 +3,7 @@ import {
   Animated,
   Dimensions,
   FlatList,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -13,139 +14,180 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
 import { useColors } from "@/hooks/useColors";
-import { useRafeeq } from "@/context/RafeeqContext";
 import { FEED_CARDS_STATIC } from "@/constants/data";
 import { Storage } from "@/services/storage";
+import type {
+  FeedCard,
+  QuoteCard,
+  AiTipCard,
+  MindsetFlipCard,
+  MicroChallengeCard,
+  StoryCard,
+  IncomeIdeaCard,
+  ToolSpotlightCard,
+  PowerQuestionCard,
+  DailyFactCard,
+} from "@/types/feed";
 
-const { width: W } = Dimensions.get("window");
+const { width: W, height: H } = Dimensions.get("window");
+const CARD_HEIGHT = H - 140;
 
-type FeedCard = typeof FEED_CARDS_STATIC[0];
+const CARD_TYPE_ACCENT: Record<FeedCard["type"], string> = {
+  quote: "#c8a84b",
+  ai_tip: "#4a90d9",
+  mindset_flip: "#8b5cf6",
+  micro_challenge: "#4caf7d",
+  story: "#e8c96d",
+  income_idea: "#4caf7d",
+  tool_spotlight: "#4a90d9",
+  power_question: "#c8a84b",
+  daily_fact: "#8b5cf6",
+};
 
-function getCardAccent(type: string) {
-  const map: Record<string, string> = {
-    quote: "#c8a84b",
-    ai_tip: "#4a90d9",
-    mindset_flip: "#8b5cf6",
-    micro_challenge: "#4caf7d",
-    story: "#e8c96d",
-    income_idea: "#4caf7d",
-    tool_spotlight: "#4a90d9",
-    power_question: "#c8a84b",
-    daily_fact: "#8b5cf6",
-  };
-  return map[type] ?? "#c8a84b";
+const CARD_TYPE_LABEL: Record<FeedCard["type"], string> = {
+  quote: "💬 اقتباس",
+  ai_tip: "🤖 نصيحة AI",
+  mindset_flip: "🔄 قلب المعتقد",
+  micro_challenge: "⚡ تحدي سريع",
+  story: "📖 قصة",
+  income_idea: "💰 فكرة دخل",
+  tool_spotlight: "🛠 أداة",
+  power_question: "🎯 سؤال قوي",
+  daily_fact: "📊 حقيقة",
+};
+
+function QuoteContent({ card }: { card: QuoteCard }) {
+  const colors = useColors();
+  return (
+    <View style={styles.contentInner}>
+      <Text style={[styles.bigQuoteMark, { color: CARD_TYPE_ACCENT.quote }]}>"</Text>
+      <Text style={[styles.quoteText, { color: colors.textPrimary }]}>{card.quote}</Text>
+      <Text style={[styles.authorText, { color: colors.textMuted }]}>— {card.author}</Text>
+    </View>
+  );
 }
 
-function getTypeLabel(type: string) {
-  const map: Record<string, string> = {
-    quote: "💬 اقتباس",
-    ai_tip: "🤖 نصيحة AI",
-    mindset_flip: "🔄 قلب المعتقد",
-    micro_challenge: "⚡ تحدي سريع",
-    story: "📖 قصة",
-    income_idea: "💰 فكرة دخل",
-    tool_spotlight: "🛠 أداة",
-    power_question: "🎯 سؤال قوي",
-    daily_fact: "📊 حقيقة",
-  };
-  return map[type] ?? type;
+function AiTipContent({ card }: { card: AiTipCard }) {
+  const colors = useColors();
+  const accent = CARD_TYPE_ACCENT.ai_tip;
+  return (
+    <View style={styles.contentInner}>
+      <View style={[styles.toolBadge, { backgroundColor: accent + "22", borderColor: accent }]}>
+        <Text style={[styles.toolBadgeText, { color: accent }]}>{card.tool}</Text>
+      </View>
+      <Text style={[styles.tipText, { color: colors.textPrimary }]}>{card.tip}</Text>
+    </View>
+  );
+}
+
+function MindsetFlipContent({ card }: { card: MindsetFlipCard }) {
+  const colors = useColors();
+  return (
+    <View style={styles.contentInner}>
+      <View style={[styles.flipBox, { backgroundColor: colors.red + "15", borderColor: colors.red }]}>
+        <Text style={[styles.flipLabel, { color: colors.red }]}>المعتقد القديم ✗</Text>
+        <Text style={[styles.flipText, { color: colors.textSecondary }]}>{card.old}</Text>
+      </View>
+      <Text style={{ color: colors.gold, textAlign: "center", fontSize: 24, marginVertical: 8 }}>↓</Text>
+      <View style={[styles.flipBox, { backgroundColor: colors.green + "15", borderColor: colors.green }]}>
+        <Text style={[styles.flipLabel, { color: colors.green }]}>المعتقد الجديد ✓</Text>
+        <Text style={[styles.flipText, { color: colors.textPrimary }]}>{card.newBelief}</Text>
+      </View>
+    </View>
+  );
+}
+
+function MicroChallengeContent({ card }: { card: MicroChallengeCard }) {
+  const colors = useColors();
+  const accent = CARD_TYPE_ACCENT.micro_challenge;
+  return (
+    <View style={styles.contentInner}>
+      <View style={[styles.challengeTimer, { backgroundColor: accent + "22", borderColor: accent }]}>
+        <Feather name="clock" size={14} color={accent} />
+        <Text style={[styles.timerText, { color: accent }]}>{card.duration} دقيقة</Text>
+      </View>
+      <Text style={[styles.challengeText, { color: colors.textPrimary }]}>{card.challenge}</Text>
+    </View>
+  );
+}
+
+function StoryContent({ card }: { card: StoryCard }) {
+  const colors = useColors();
+  return (
+    <View style={styles.contentInner}>
+      <Text style={{ fontSize: 36, textAlign: "center", marginBottom: 16 }}>📖</Text>
+      <Text style={[styles.storyText, { color: colors.textPrimary }]}>{card.story}</Text>
+    </View>
+  );
+}
+
+function IncomeIdeaContent({ card }: { card: IncomeIdeaCard }) {
+  const colors = useColors();
+  const accent = CARD_TYPE_ACCENT.income_idea;
+  return (
+    <View style={styles.contentInner}>
+      <View style={[styles.toolBadge, { backgroundColor: accent + "22", borderColor: accent }]}>
+        <Text style={[styles.toolBadgeText, { color: accent }]}>{card.category}</Text>
+      </View>
+      <Text style={[styles.ideaTitle, { color: colors.gold }]}>{card.title}</Text>
+      <Text style={[styles.ideaText, { color: colors.textSecondary }]}>{card.idea}</Text>
+      <View style={[styles.firstStepBox, { backgroundColor: colors.surface3, borderColor: colors.goldBorder }]}>
+        <Text style={[styles.firstStepLabel, { color: colors.gold }]}>الخطوة الأولى:</Text>
+        <Text style={[styles.firstStepText, { color: colors.textPrimary }]}>{card.firstStep}</Text>
+      </View>
+    </View>
+  );
+}
+
+function ToolSpotlightContent({ card }: { card: ToolSpotlightCard }) {
+  const colors = useColors();
+  return (
+    <View style={styles.contentInner}>
+      <Text style={[styles.toolName, { color: CARD_TYPE_ACCENT.tool_spotlight }]}>{card.toolName}</Text>
+      <Text style={[styles.toolWhat, { color: colors.textSecondary }]}>{card.what}</Text>
+      <View style={[styles.toolEarnBox, { backgroundColor: colors.goldGlow, borderColor: colors.goldBorder }]}>
+        <Text style={[styles.toolEarnLabel, { color: colors.gold }]}>كيف تكسب منها:</Text>
+        <Text style={[styles.toolEarnText, { color: colors.textPrimary }]}>{card.howToEarn}</Text>
+      </View>
+    </View>
+  );
+}
+
+function PowerQuestionContent({ card }: { card: PowerQuestionCard }) {
+  const colors = useColors();
+  return (
+    <View style={styles.contentInner}>
+      <Text style={{ color: CARD_TYPE_ACCENT.power_question, fontSize: 48, textAlign: "center" }}>?</Text>
+      <Text style={[styles.questionText, { color: colors.textPrimary }]}>{card.question}</Text>
+    </View>
+  );
+}
+
+function DailyFactContent({ card }: { card: DailyFactCard }) {
+  const colors = useColors();
+  return (
+    <View style={styles.contentInner}>
+      <Text style={{ fontSize: 44, textAlign: "center", marginBottom: 16 }}>📊</Text>
+      <Text style={[styles.factText, { color: colors.textPrimary }]}>{card.fact}</Text>
+    </View>
+  );
 }
 
 function CardContent({ card }: { card: FeedCard }) {
-  const colors = useColors();
-  const accent = getCardAccent(card.type);
-
   switch (card.type) {
-    case "quote":
-      return (
-        <>
-          <Text style={[styles.bigQuote, { color: accent }]}>"</Text>
-          <Text style={[styles.quoteText, { color: colors.textPrimary }]}>{(card as any).quote}</Text>
-          <Text style={[styles.authorText, { color: colors.textMuted }]}>— {(card as any).author}</Text>
-        </>
-      );
-    case "ai_tip":
-      return (
-        <>
-          <View style={[styles.toolBadge, { backgroundColor: accent + "22", borderColor: accent }]}>
-            <Text style={[styles.toolBadgeText, { color: accent }]}>{(card as any).tool}</Text>
-          </View>
-          <Text style={[styles.tipText, { color: colors.textPrimary }]}>{(card as any).tip}</Text>
-        </>
-      );
-    case "mindset_flip":
-      return (
-        <View>
-          <View style={[styles.flipBox, { backgroundColor: colors.red + "15", borderColor: colors.red }]}>
-            <Text style={[styles.flipLabel, { color: colors.red }]}>المعتقد القديم ✗</Text>
-            <Text style={[styles.flipText, { color: colors.textSecondary }]}>{(card as any).old}</Text>
-          </View>
-          <Text style={{ color: colors.gold, textAlign: "center", fontSize: 22, marginVertical: 6 }}>↓</Text>
-          <View style={[styles.flipBox, { backgroundColor: colors.green + "15", borderColor: colors.green }]}>
-            <Text style={[styles.flipLabel, { color: colors.green }]}>المعتقد الجديد ✓</Text>
-            <Text style={[styles.flipText, { color: colors.textPrimary }]}>{(card as any).newBelief}</Text>
-          </View>
-        </View>
-      );
-    case "micro_challenge":
-      return (
-        <>
-          <View style={[styles.challengeTimer, { backgroundColor: accent + "22", borderColor: accent }]}>
-            <Feather name="clock" size={14} color={accent} />
-            <Text style={[styles.timerText, { color: accent }]}>{(card as any).duration} دقيقة</Text>
-          </View>
-          <Text style={[styles.challengeText, { color: colors.textPrimary }]}>{(card as any).challenge}</Text>
-        </>
-      );
-    case "story":
-      return (
-        <Text style={[styles.storyText, { color: colors.textPrimary }]}>{(card as any).story}</Text>
-      );
-    case "income_idea":
-      return (
-        <>
-          <View style={[styles.toolBadge, { backgroundColor: accent + "22", borderColor: accent }]}>
-            <Text style={[styles.toolBadgeText, { color: accent }]}>{(card as any).category}</Text>
-          </View>
-          <Text style={[styles.ideaTitle, { color: colors.gold }]}>{(card as any).title}</Text>
-          <Text style={[styles.ideaText, { color: colors.textSecondary }]}>{(card as any).idea}</Text>
-          <View style={[styles.firstStepBox, { backgroundColor: colors.surface3, borderColor: colors.goldBorder }]}>
-            <Text style={[styles.firstStepLabel, { color: colors.gold }]}>الخطوة الأولى:</Text>
-            <Text style={[styles.firstStepText, { color: colors.textPrimary }]}>{(card as any).firstStep}</Text>
-          </View>
-        </>
-      );
-    case "tool_spotlight":
-      return (
-        <>
-          <Text style={[styles.toolName, { color: accent }]}>{(card as any).toolName}</Text>
-          <Text style={[styles.toolWhat, { color: colors.textSecondary }]}>{(card as any).what}</Text>
-          <View style={[styles.toolEarnBox, { backgroundColor: colors.goldGlow, borderColor: colors.goldBorder }]}>
-            <Text style={[styles.toolEarnLabel, { color: colors.gold }]}>كيف تكسب منها:</Text>
-            <Text style={[styles.toolEarnText, { color: colors.textPrimary }]}>{(card as any).howToEarn}</Text>
-          </View>
-        </>
-      );
-    case "power_question":
-      return (
-        <>
-          <Text style={{ color: accent, fontSize: 36, textAlign: "center" }}>?</Text>
-          <Text style={[styles.questionText, { color: colors.textPrimary }]}>{(card as any).question}</Text>
-        </>
-      );
-    case "daily_fact":
-      return (
-        <>
-          <Text style={{ color: accent, fontSize: 32, textAlign: "center" }}>📊</Text>
-          <Text style={[styles.factText, { color: colors.textPrimary }]}>{(card as any).fact}</Text>
-        </>
-      );
-    default:
-      return null;
+    case "quote": return <QuoteContent card={card} />;
+    case "ai_tip": return <AiTipContent card={card} />;
+    case "mindset_flip": return <MindsetFlipContent card={card} />;
+    case "micro_challenge": return <MicroChallengeContent card={card} />;
+    case "story": return <StoryContent card={card} />;
+    case "income_idea": return <IncomeIdeaContent card={card} />;
+    case "tool_spotlight": return <ToolSpotlightContent card={card} />;
+    case "power_question": return <PowerQuestionContent card={card} />;
+    case "daily_fact": return <DailyFactContent card={card} />;
   }
 }
 
-function FeedCardItem({
+function FullscreenCard({
   card,
   saved,
   onSave,
@@ -157,59 +199,69 @@ function FeedCardItem({
   onAddIdea: (text: string) => void;
 }) {
   const colors = useColors();
-  const accent = getCardAccent(card.type);
+  const accent = CARD_TYPE_ACCENT[card.type];
   const scale = useRef(new Animated.Value(1)).current;
 
   const handleSave = useCallback(() => {
     Animated.sequence([
-      Animated.spring(scale, { toValue: 0.96, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 0.95, useNativeDriver: true }),
       Animated.spring(scale, { toValue: 1, useNativeDriver: true }),
     ]).start();
     onSave(card.id);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }, [card.id, onSave, scale]);
 
   const handleAddIdea = useCallback(() => {
-    const text = (card as any).challenge ?? (card as any).quote ?? (card as any).question ?? "";
-    if (text) onAddIdea(text);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    let text = "";
+    if (card.type === "micro_challenge") text = card.challenge;
+    else if (card.type === "power_question") text = card.question;
+    else if (card.type === "income_idea") text = card.firstStep;
+    if (text) {
+      onAddIdea(text);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
   }, [card, onAddIdea]);
+
+  const canAddIdea = card.type === "micro_challenge" || card.type === "power_question" || card.type === "income_idea";
 
   return (
     <Animated.View
       style={[
-        styles.cardContainer,
+        styles.fullCard,
         {
           backgroundColor: colors.surface1,
-          borderColor: accent + "33",
+          borderColor: accent + "44",
           borderLeftColor: accent,
+          height: CARD_HEIGHT,
           transform: [{ scale }],
         },
       ]}
     >
-      <View style={styles.cardHeader}>
-        <Text style={[styles.typeLabel, { color: accent }]}>{getTypeLabel(card.type)}</Text>
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          {(card.type === "micro_challenge" || card.type === "power_question") && (
-            <TouchableOpacity onPress={handleAddIdea}>
-              <Feather name="plus-circle" size={20} color={colors.textMuted} />
+      <View style={[styles.cardHeader, { borderBottomColor: colors.border }]}>
+        <Text style={[styles.typeLabel, { color: accent }]}>{CARD_TYPE_LABEL[card.type]}</Text>
+        <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
+          {canAddIdea && (
+            <TouchableOpacity onPress={handleAddIdea} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <Feather name="plus-circle" size={22} color={colors.textMuted} />
             </TouchableOpacity>
           )}
-          <TouchableOpacity onPress={handleSave}>
-            <Feather name={saved ? "bookmark" : "bookmark"} size={20} color={saved ? colors.gold : colors.textMuted} />
+          <TouchableOpacity onPress={handleSave} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Feather name="bookmark" size={22} color={saved ? colors.gold : colors.textMuted} />
           </TouchableOpacity>
         </View>
       </View>
-      <CardContent card={card} />
+      <View style={{ flex: 1, justifyContent: "center" }}>
+        <CardContent card={card} />
+      </View>
     </Animated.View>
   );
 }
 
 export default function DiscoverScreen() {
   const colors = useColors();
-  const rafeeq = useRafeeq();
   const [saved, setSaved] = useState<string[]>([]);
-  const [cards] = useState(FEED_CARDS_STATIC);
+  const [cards] = useState<FeedCard[]>(FEED_CARDS_STATIC as FeedCard[]);
+  const flatRef = useRef<FlatList>(null);
 
   const handleSave = useCallback(async (id: string) => {
     setSaved(prev => {
@@ -222,62 +274,69 @@ export default function DiscoverScreen() {
   const handleAddIdea = useCallback(async (text: string) => {
     const ideas = await Storage.getIdeas();
     await Storage.setIdeas([...ideas, { text, source: "اكتشف", timestamp: Date.now() }]);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, []);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, { borderBottomColor: colors.border }]}>
         <Text style={[styles.pageTitle, { color: colors.gold }]}>اكتشف 🧭</Text>
-        <Text style={[styles.pageSubtitle, { color: colors.textSecondary }]}>محتوى يبني عقلية الثروة</Text>
+        <Text style={[styles.pageSubtitle, { color: colors.textSecondary }]}>مرر للأعلى للمزيد</Text>
       </View>
       <FlatList
+        ref={flatRef}
         data={cards}
         keyExtractor={item => item.id}
         renderItem={({ item }) => (
-          <FeedCardItem
+          <FullscreenCard
             card={item}
             saved={saved.includes(item.id)}
             onSave={handleSave}
             onAddIdea={handleAddIdea}
           />
         )}
-        contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+        pagingEnabled
         showsVerticalScrollIndicator={false}
+        snapToAlignment="start"
+        decelerationRate="fast"
+        contentContainerStyle={{ padding: 12, gap: 12 }}
+        onEndReachedThreshold={0.3}
       />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  topBar: { padding: 16, paddingBottom: 8 },
-  pageTitle: { fontSize: 22, fontWeight: "bold" },
-  pageSubtitle: { fontSize: 13, marginTop: 2 },
-  cardContainer: { borderRadius: 14, padding: 16, marginBottom: 14, borderWidth: 1, borderLeftWidth: 3 },
-  cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+  topBar: { padding: 14, paddingBottom: 10, borderBottomWidth: 1 },
+  pageTitle: { fontSize: 20, fontWeight: "bold" },
+  pageSubtitle: { fontSize: 11, marginTop: 2 },
+  fullCard: { borderRadius: 16, padding: 0, borderWidth: 1, borderLeftWidth: 3, overflow: "hidden" },
+  cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16, paddingBottom: 12, borderBottomWidth: 1 },
   typeLabel: { fontSize: 12, fontWeight: "bold" },
-  bigQuote: { fontSize: 40, fontWeight: "bold", textAlign: "center", lineHeight: 40 },
-  quoteText: { fontSize: 15, lineHeight: 26, textAlign: "right", fontStyle: "italic", marginBottom: 8 },
-  authorText: { fontSize: 12, textAlign: "left" },
-  toolBadge: { alignSelf: "flex-start", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, marginBottom: 10 },
+  contentInner: { padding: 20, gap: 12 },
+  bigQuoteMark: { fontSize: 48, fontWeight: "bold", textAlign: "center", lineHeight: 48 },
+  quoteText: { fontSize: 18, lineHeight: 30, textAlign: "right", fontStyle: "italic" },
+  authorText: { fontSize: 13, textAlign: "left" },
+  toolBadge: { alignSelf: "flex-start", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1 },
   toolBadgeText: { fontSize: 11, fontWeight: "bold" },
-  tipText: { fontSize: 14, lineHeight: 24, textAlign: "right" },
-  flipBox: { borderRadius: 10, padding: 12, borderWidth: 1, marginVertical: 4 },
-  flipLabel: { fontSize: 11, fontWeight: "bold", marginBottom: 4 },
-  flipText: { fontSize: 14, lineHeight: 22, textAlign: "right" },
-  challengeTimer: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, marginBottom: 10, gap: 4 },
-  timerText: { fontSize: 11, fontWeight: "bold" },
-  challengeText: { fontSize: 15, lineHeight: 26, textAlign: "right", fontWeight: "bold" },
-  storyText: { fontSize: 14, lineHeight: 26, textAlign: "right" },
-  ideaTitle: { fontSize: 16, fontWeight: "bold", marginBottom: 8, textAlign: "right" },
-  ideaText: { fontSize: 13, lineHeight: 22, textAlign: "right", marginBottom: 10 },
+  tipText: { fontSize: 15, lineHeight: 26, textAlign: "right" },
+  flipBox: { borderRadius: 12, padding: 14, borderWidth: 1 },
+  flipLabel: { fontSize: 11, fontWeight: "bold", marginBottom: 6 },
+  flipText: { fontSize: 15, lineHeight: 24, textAlign: "right" },
+  challengeTimer: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, gap: 6 },
+  timerText: { fontSize: 12, fontWeight: "bold" },
+  challengeText: { fontSize: 17, lineHeight: 28, textAlign: "right", fontWeight: "bold" },
+  storyText: { fontSize: 15, lineHeight: 28, textAlign: "right" },
+  ideaTitle: { fontSize: 18, fontWeight: "bold", textAlign: "right" },
+  ideaText: { fontSize: 14, lineHeight: 24, textAlign: "right" },
   firstStepBox: { borderRadius: 10, padding: 12, borderWidth: 1 },
   firstStepLabel: { fontSize: 11, fontWeight: "bold", marginBottom: 4 },
   firstStepText: { fontSize: 13, lineHeight: 22, textAlign: "right" },
-  toolName: { fontSize: 22, fontWeight: "bold", textAlign: "center", marginBottom: 8 },
-  toolWhat: { fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 12 },
+  toolName: { fontSize: 26, fontWeight: "bold", textAlign: "center" },
+  toolWhat: { fontSize: 15, lineHeight: 24, textAlign: "center" },
   toolEarnBox: { borderRadius: 10, padding: 12, borderWidth: 1 },
   toolEarnLabel: { fontSize: 11, fontWeight: "bold", marginBottom: 4 },
-  toolEarnText: { fontSize: 13, lineHeight: 22, textAlign: "right" },
-  questionText: { fontSize: 16, lineHeight: 28, textAlign: "center", fontStyle: "italic", marginTop: 8 },
-  factText: { fontSize: 14, lineHeight: 24, textAlign: "right", marginTop: 8 },
+  toolEarnText: { fontSize: 14, lineHeight: 24, textAlign: "right" },
+  questionText: { fontSize: 19, lineHeight: 32, textAlign: "center", fontStyle: "italic" },
+  factText: { fontSize: 16, lineHeight: 28, textAlign: "right" },
 });

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { type ComponentProps, useCallback, useEffect, useState } from "react";
 import {
   Dimensions,
   ScrollView,
@@ -17,6 +17,8 @@ import { useRafeeq } from "@/context/RafeeqContext";
 import { BAD_HABITS, BADGES, SWIPE_CARDS, WEEK_JOURNAL_QUESTIONS } from "@/constants/data";
 import { Storage } from "@/services/storage";
 import { analyzeJournal } from "@/services/claude";
+
+type FeatherName = ComponentProps<typeof Feather>["name"];
 
 const { width: W } = Dimensions.get("window");
 
@@ -113,7 +115,7 @@ function BadgesSection({ badges }: { badges: string[] }) {
         <View style={styles.badgesGrid}>
           {earned.map(b => (
             <View key={b.id} style={[styles.badgeItem, { backgroundColor: colors.goldGlow, borderColor: colors.gold }]}>
-              <Feather name={b.icon as any} size={22} color={colors.gold} />
+              <Feather name={b.icon as FeatherName} size={22} color={colors.gold} />
               <Text style={[styles.badgeTitle, { color: colors.gold }]}>{b.title}</Text>
               <Text style={[styles.badgeDesc, { color: colors.textMuted }]}>{b.desc}</Text>
             </View>
@@ -126,7 +128,7 @@ function BadgesSection({ badges }: { badges: string[] }) {
           <View style={styles.badgesGrid}>
             {notEarned.map(b => (
               <View key={b.id} style={[styles.badgeItem, { backgroundColor: colors.surface1, borderColor: colors.border, opacity: 0.5 }]}>
-                <Feather name={b.icon as any} size={22} color={colors.textMuted} />
+                <Feather name={b.icon as FeatherName} size={22} color={colors.textMuted} />
                 <Text style={[styles.badgeTitle, { color: colors.textMuted }]}>{b.title}</Text>
               </View>
             ))}

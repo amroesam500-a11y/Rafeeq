@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
 import * as Haptics from "expo-haptics";
 
 import { useColors } from "@/hooks/useColors";
@@ -18,11 +19,15 @@ import { useRafeeq } from "@/context/RafeeqContext";
 import { Storage } from "@/services/storage";
 import { MYSTERY_BOX_CONTENTS } from "@/constants/data";
 
-const TIMER_OPTIONS = [
+type FeatherName = ComponentProps<typeof Feather>["name"];
+
+const TIMER_OPTIONS: Array<{ label: string; minutes: number; icon: FeatherName }> = [
   { label: "25 دقيقة", minutes: 25, icon: "zap" },
   { label: "45 دقيقة", minutes: 45, icon: "target" },
   { label: "90 دقيقة", minutes: 90, icon: "award" },
 ];
+
+type MysteryContent = typeof MYSTERY_BOX_CONTENTS[0];
 
 function pad(n: number) {
   return n.toString().padStart(2, "0");
@@ -36,9 +41,6 @@ function formatTime(seconds: number) {
 
 function CircleTimer({ progress, color }: { progress: number; color: string }) {
   const size = 220;
-  const radius = 96;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDash = circumference * progress;
 
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
@@ -59,7 +61,6 @@ function CircleTimer({ progress, color }: { progress: number; color: string }) {
           borderRadius: size / 2,
           borderWidth: 8,
           borderColor: color,
-          borderStyle: "solid",
           position: "absolute",
           opacity: progress,
           transform: [{ rotate: "-90deg" }],
@@ -69,7 +70,7 @@ function CircleTimer({ progress, color }: { progress: number; color: string }) {
   );
 }
 
-function MysteryBox({ onOpen }: { onOpen: (content: typeof MYSTERY_BOX_CONTENTS[0]) => void }) {
+function MysteryBox({ onOpen }: { onOpen: (content: MysteryContent) => void }) {
   const colors = useColors();
   const scale = useRef(new Animated.Value(1)).current;
   const rotate = useRef(new Animated.Value(0)).current;
@@ -112,6 +113,21 @@ function MysteryBox({ onOpen }: { onOpen: (content: typeof MYSTERY_BOX_CONTENTS[
   );
 }
 
+const MYSTERY_ICON_MAP: Record<string, FeatherName> = {
+  "book-open": "book-open",
+  "target": "target",
+  "cpu": "cpu",
+  "feather": "feather",
+  "mail": "mail",
+  "key": "key",
+  "map": "map",
+  "clock": "clock",
+};
+
+function getMysteryIcon(icon: string): FeatherName {
+  return MYSTERY_ICON_MAP[icon] ?? "star";
+}
+
 export default function FocusScreen() {
   const colors = useColors();
   const rafeeq = useRafeeq();
@@ -123,7 +139,7 @@ export default function FocusScreen() {
   const [sessionNote, setSessionNote] = useState("");
   const [stars, setStars] = useState(0);
   const [sessions, setSessions] = useState<Array<{ date: string; duration: number; task: string; stars: number }>>([]);
-  const [mysteryContent, setMysteryContent] = useState<typeof MYSTERY_BOX_CONTENTS[0] | null>(null);
+  const [mysteryContent, setMysteryContent] = useState<MysteryContent | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -143,7 +159,7 @@ export default function FocusScreen() {
       return () => loop.stop();
     }
     pulseAnim.setValue(1);
-  }, [running]);
+  }, [running, pulseAnim]);
 
   useEffect(() => {
     if (running && timeLeft > 0) {
@@ -217,7 +233,6 @@ export default function FocusScreen() {
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>اليوم: {todayMinutes} دقيقة تركيز</Text>
         </View>
 
-        {/* Duration Selector */}
         <View style={styles.durationRow}>
           {TIMER_OPTIONS.map(opt => (
             <TouchableOpacity
@@ -236,7 +251,7 @@ export default function FocusScreen() {
                 }
               }}
             >
-              <Feather name={opt.icon as any} size={16} color={selectedDuration.minutes === opt.minutes ? colors.gold : colors.textMuted} />
+              <Feather name={opt.icon} size={16} color={selectedDuration.minutes === opt.minutes ? colors.gold : colors.textMuted} />
               <Text style={{ color: selectedDuration.minutes === opt.minutes ? colors.gold : colors.textMuted, fontSize: 12, marginTop: 4 }}>
                 {opt.label}
               </Text>
@@ -244,7 +259,6 @@ export default function FocusScreen() {
           ))}
         </View>
 
-        {/* Task Input */}
         <TextInput
           style={[styles.taskInput, { color: colors.textPrimary, borderColor: colors.border, backgroundColor: colors.surface1 }]}
           value={task}
@@ -254,21 +268,17 @@ export default function FocusScreen() {
           editable={!running}
         />
 
-        {/* Timer Circle */}
         <View style={styles.timerSection}>
           <Animated.View style={{ transform: [{ scale: pulseAnim }], alignItems: "center" }}>
             <CircleTimer progress={1 - progress} color={timerColor} />
-            <View style={StyleSheet.absoluteFill as any}>
-              <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-                <Text style={[styles.timerText, { color: timerColor }]}>{formatTime(timeLeft)}</Text>
-                {running && <Text style={[styles.timerStatus, { color: colors.textMuted }]}>تركيز عميق</Text>}
-                {completed && <Text style={[styles.timerStatus, { color: colors.green }]}>أنجزت!</Text>}
-              </View>
+            <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
+              <Text style={[styles.timerText, { color: timerColor }]}>{formatTime(timeLeft)}</Text>
+              {running && <Text style={[styles.timerStatus, { color: colors.textMuted }]}>تركيز عميق</Text>}
+              {completed && <Text style={[styles.timerStatus, { color: colors.green }]}>أنجزت!</Text>}
             </View>
           </Animated.View>
         </View>
 
-        {/* Controls */}
         <View style={styles.controls}>
           {!running && !completed && (
             <TouchableOpacity
@@ -292,7 +302,6 @@ export default function FocusScreen() {
           )}
         </View>
 
-        {/* Session Review */}
         {completed && (
           <View style={[styles.reviewCard, { backgroundColor: colors.surface1, borderColor: colors.gold }]}>
             <Text style={[styles.reviewTitle, { color: colors.gold }]}>🎉 أنهيت الجلسة!</Text>
@@ -318,7 +327,6 @@ export default function FocusScreen() {
           </View>
         )}
 
-        {/* Today Sessions */}
         {todaySessions.length > 0 && (
           <View style={{ marginTop: 20 }}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>جلسات اليوم</Text>
@@ -335,13 +343,12 @@ export default function FocusScreen() {
           </View>
         )}
 
-        {/* Mystery Box */}
         <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginTop: 20 }]}>صندوق الأسرار 📦</Text>
         {!mysteryContent ? (
           <MysteryBox onOpen={setMysteryContent} />
         ) : (
           <View style={[styles.mysteryReveal, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
-            <Feather name={mysteryContent.icon as any} size={36} color={colors.gold} />
+            <Feather name={getMysteryIcon(mysteryContent.icon)} size={36} color={colors.gold} />
             <Text style={[styles.mysteryRevealTitle, { color: colors.gold }]}>{mysteryContent.title}</Text>
             <Text style={[styles.mysteryRevealText, { color: colors.textPrimary }]}>{mysteryContent.content}</Text>
             <TouchableOpacity onPress={() => setMysteryContent(null)} style={{ marginTop: 12 }}>

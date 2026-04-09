@@ -1,13 +1,46 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { anthropic } from "@workspace/integrations-anthropic-ai";
 
 const router = Router();
 
+const MAX_TOKENS_ALLOWED = 800;
+const MAX_MESSAGE_LENGTH = 2000;
+const MAX_MESSAGES_PER_REQUEST = 20;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+
+const ipRequestMap = new Map<string, { count: number; windowStart: number }>();
+
+function getClientIp(req: Request): string {
+  const forwarded = req.headers["x-forwarded-for"];
+  if (typeof forwarded === "string") return forwarded.split(",")[0].trim();
+  return req.socket.remoteAddress ?? "unknown";
+}
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = ipRequestMap.get(ip);
+  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+    ipRequestMap.set(ip, { count: 1, windowStart: now });
+    return false;
+  }
+  entry.count += 1;
+  if (entry.count > RATE_LIMIT_MAX_REQUESTS) return true;
+  return false;
+}
+
 router.post("/claude/chat", async (req, res) => {
   try {
+    const ip = getClientIp(req);
+
+    if (isRateLimited(ip)) {
+      res.status(429).json({ error: "طلبات كثيرة. انتظر دقيقة وحاول مجدداً." });
+      return;
+    }
+
     const { messages, systemPrompt, maxTokens = 600 } = req.body as {
       messages: Array<{ role: "user" | "assistant"; content: string }>;
-      systemPrompt: string;
+      systemPrompt?: string;
       maxTokens?: number;
     };
 
@@ -16,11 +49,38 @@ router.post("/claude/chat", async (req, res) => {
       return;
     }
 
+    if (messages.length > MAX_MESSAGES_PER_REQUEST) {
+      res.status(400).json({ error: "عدد الرسائل كبير جداً" });
+      return;
+    }
+
+    for (const msg of messages) {
+      if (
+        typeof msg.role !== "string" ||
+        !["user", "assistant"].includes(msg.role) ||
+        typeof msg.content !== "string"
+      ) {
+        res.status(400).json({ error: "صيغة الرسائل غير صحيحة" });
+        return;
+      }
+      if (msg.content.length > MAX_MESSAGE_LENGTH) {
+        res.status(400).json({ error: "الرسالة طويلة جداً" });
+        return;
+      }
+    }
+
+    const clampedMaxTokens = Math.min(
+      typeof maxTokens === "number" && maxTokens > 0 ? maxTokens : 600,
+      MAX_TOKENS_ALLOWED
+    );
+
     const response = await anthropic.messages.create({
       model: "claude-sonnet-4-6",
-      max_tokens: maxTokens,
-      system: systemPrompt || "أنت مساعد مفيد.",
-      messages,
+      max_tokens: clampedMaxTokens,
+      system: systemPrompt && typeof systemPrompt === "string"
+        ? systemPrompt.slice(0, 4000)
+        : "أنت مساعد مفيد.",
+      messages: messages as Array<{ role: "user" | "assistant"; content: string }>,
     });
 
     const content = response.content[0];

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { type ComponentProps, useCallback, useEffect, useRef, useState } from "react";
 import {
   Dimensions,
   FlatList,
@@ -19,7 +19,9 @@ import { useRafeeq } from "@/context/RafeeqContext";
 import { Storage } from "@/services/storage";
 import { buildSystemPrompt, callClaude } from "@/services/claude";
 
-const MODES = [
+type FeatherName = ComponentProps<typeof Feather>["name"];
+
+const MODES: Array<{ id: string; label: string; icon: FeatherName }> = [
   { id: "warm", label: "رفيق", icon: "heart" },
   { id: "challenge", label: "تحدٍّ", icon: "zap" },
   { id: "reflect", label: "تأمّل", icon: "moon" },
@@ -108,7 +110,11 @@ export default function ChatScreen() {
         setMessages([welcome]);
         Storage.setChat([welcome]);
       } else {
-        setMessages(stored);
+        const typed = stored.map(m => ({
+          ...m,
+          role: (m.role === "assistant" ? "assistant" : "user") as "user" | "assistant",
+        }));
+        setMessages(typed);
       }
     });
   }, []);
@@ -201,7 +207,7 @@ export default function ChatScreen() {
               ]}
               onPress={() => setMode(m.id)}
             >
-              <Feather name={m.icon as any} size={14} color={mode === m.id ? colors.gold : colors.textMuted} />
+              <Feather name={m.icon} size={14} color={mode === m.id ? colors.gold : colors.textMuted} />
               <Text style={[styles.modeBtnText, { color: mode === m.id ? colors.gold : colors.textMuted }]}>
                 {m.label}
               </Text>

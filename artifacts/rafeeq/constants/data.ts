@@ -21,15 +21,15 @@ export const BAD_HABITS = [
 
 export const BADGES = [
   { id: "first_day", title: "اليوم الأول", desc: "أكملت أول يوم في رحلتك", icon: "star", xpRequired: 0 },
-  { id: "streak_3", title: "الثلاثي", desc: "3 أيام متتالية", icon: "flame", streakRequired: 3 },
-  { id: "streak_7", title: "الأسبوع الذهبي", desc: "7 أيام متتالية", icon: "trophy", streakRequired: 7 },
-  { id: "streak_14", title: "أسبوعان من النار", desc: "14 يوم متتالي", icon: "crown", streakRequired: 14 },
-  { id: "streak_30", title: "الإنجاز الكبير", desc: "30 يوم كاملة", icon: "crown", streakRequired: 30 },
+  { id: "streak_3", title: "الثلاثي", desc: "3 أيام متتالية", icon: "trending-up", streakRequired: 3 },
+  { id: "streak_7", title: "الأسبوع الذهبي", desc: "7 أيام متتالية", icon: "award", streakRequired: 7 },
+  { id: "streak_14", title: "أسبوعان من النار", desc: "14 يوم متتالي", icon: "star", streakRequired: 14 },
+  { id: "streak_30", title: "الإنجاز الكبير", desc: "30 يوم كاملة", icon: "award", streakRequired: 30 },
   { id: "combo_5", title: "لا يُوقف", desc: "وصلت x5 كومبو", icon: "zap", comboRequired: 5 },
   { id: "focus_90", title: "المحارب", desc: "أكملت جلسة 90 دقيقة", icon: "target", focusRequired: 90 },
   { id: "focus_10h", title: "الأسد", desc: "10 ساعات تركيز في أسبوع", icon: "award", totalFocusRequired: 600 },
   { id: "perfect_day", title: "يوم مثالي", desc: "أكملت كل العادات في يوم واحد", icon: "check-circle", perfectDay: true },
-  { id: "boss_3", title: "قاتل الوحوش", desc: "هزمت 3 وحوش متتالية", icon: "sword", bossRequired: 3 },
+  { id: "boss_3", title: "قاتل الوحوش", desc: "هزمت 3 وحوش متتالية", icon: "shield", bossRequired: 3 },
   { id: "ai_learner", title: "صانع AI", desc: "سجلت 10 تعلمات AI", icon: "cpu", aiLearns: 10 },
   { id: "journal_7", title: "الكاتب", desc: "كتبت يوميات 7 مرات", icon: "book", journalRequired: 7 },
   { id: "social_warrior", title: "حر من السوشيال", desc: "قلصت السوشيال 5 أيام", icon: "shield", socialDays: 5 },
@@ -485,7 +485,14 @@ export const SWIPE_CARDS = [
   { id: "s10", type: "income_idea", text: "هل يمكنك بناء أداة AI بسيطة لمشكلة في مجالك؟", category: "idea" },
 ];
 
-export const MORNING_RITUAL_STEPS = [
+export type MorningRitualStep =
+  | { id: string; title: string; instruction: string; type: "breathe" }
+  | { id: string; title: string; instruction: string; type: "goal"; goal: string }
+  | { id: string; title: string; instruction: string; type: "affirmation"; affirmation: string }
+  | { id: string; title: string; instruction: string; type: "input"; placeholder: string }
+  | { id: string; title: string; instruction: string; type: "complete" };
+
+export const MORNING_RITUAL_STEPS: MorningRitualStep[] = [
   {
     id: "breathe",
     title: "التنفس العميق",

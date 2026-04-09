@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { type ComponentProps, useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
@@ -17,6 +17,8 @@ import { useColors } from "@/hooks/useColors";
 import { useRafeeq } from "@/context/RafeeqContext";
 import { BELIEF_CARDS, HABITS } from "@/constants/data";
 import { Storage } from "@/services/storage";
+
+type FeatherName = ComponentProps<typeof Feather>["name"];
 
 const { width: W } = Dimensions.get("window");
 
@@ -321,13 +323,13 @@ export default function MindsetScreen() {
             <View style={{ height: 16 }} />
             <View style={[styles.statsCardRow, { gap: 10 }]}>
               {[
-                { label: "إجمالي XP", value: rafeeq.xp.toLocaleString(), icon: "star" },
-                { label: "اليوم الحالي", value: `${rafeeq.day}/30`, icon: "calendar" },
-                { label: "الـ Streak", value: `${rafeeq.streak} يوم 🔥`, icon: "flame" },
-                { label: "العادات المكتملة", value: Object.values(rafeeq.habits).filter(h => h.done).length.toString(), icon: "check-circle" },
+                { label: "إجمالي XP", value: rafeeq.xp.toLocaleString(), icon: "star" as FeatherName },
+                { label: "اليوم الحالي", value: `${rafeeq.day}/30`, icon: "calendar" as FeatherName },
+                { label: "الـ Streak", value: `${rafeeq.streak} يوم 🔥`, icon: "trending-up" as FeatherName },
+                { label: "العادات المكتملة", value: Object.values(rafeeq.habits).filter(h => h.done).length.toString(), icon: "check-circle" as FeatherName },
               ].map((s, i) => (
                 <View key={i} style={[styles.statCard, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
-                  <Feather name={s.icon as any} size={18} color={colors.gold} />
+                  <Feather name={s.icon} size={18} color={colors.gold} />
                   <Text style={[styles.statCardNum, { color: colors.gold }]}>{s.value}</Text>
                   <Text style={[styles.statCardLabel, { color: colors.textMuted }]}>{s.label}</Text>
                 </View>
