@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "RGu44xnV3VT_FlnmESe2g"
+uri = "file://artifacts/rafeeq/assets/images/icon.png"
+type = "image"
+title = "generated_image"

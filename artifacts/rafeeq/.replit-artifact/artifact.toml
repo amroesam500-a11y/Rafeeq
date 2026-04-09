@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "رفيق — مدرب المليارديرات"
+version = "1.0.0"
+id = "artifacts/rafeeq"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 25240
+
+[services.development]
+run = "pnpm --filter @workspace/rafeeq run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/rafeeq", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/rafeeq", "run", "serve" ]
+
+[services.env]
+PORT = "25240"
+BASE_PATH = "/"
