@@ -28,6 +28,7 @@ import type {
   ToolSpotlightCard,
   PowerQuestionCard,
   DailyFactCard,
+  DopamineDetoxCard,
 } from "@/types/feed";
 
 const { width: W, height: H } = Dimensions.get("window");
@@ -43,6 +44,7 @@ const CARD_TYPE_ACCENT: Record<FeedCard["type"], string> = {
   tool_spotlight: "#4a90d9",
   power_question: "#c8a84b",
   daily_fact: "#8b5cf6",
+  dopamine_detox: "#e05c5c",
 };
 
 const CARD_TYPE_LABEL: Record<FeedCard["type"], string> = {
@@ -55,6 +57,7 @@ const CARD_TYPE_LABEL: Record<FeedCard["type"], string> = {
   tool_spotlight: "🛠 أداة",
   power_question: "🎯 سؤال قوي",
   daily_fact: "📊 حقيقة",
+  dopamine_detox: "🚫 دوبامين ديتوكس",
 };
 
 function QuoteContent({ card }: { card: QuoteCard }) {
@@ -174,6 +177,30 @@ function DailyFactContent({ card }: { card: DailyFactCard }) {
   );
 }
 
+function DopamineDetoxContent({ card }: { card: DopamineDetoxCard }) {
+  const colors = useColors();
+  const accent = CARD_TYPE_ACCENT.dopamine_detox;
+  return (
+    <View style={styles.contentInner}>
+      <Text style={{ fontSize: 48, textAlign: "center", marginBottom: 12 }}>🚫📱</Text>
+      <View style={[styles.flipBox, { backgroundColor: accent + "15", borderColor: accent, marginBottom: 14 }]}>
+        <Text style={[styles.flipLabel, { color: accent }]}>التحدي</Text>
+        <Text style={[styles.flipText, { color: colors.textPrimary }]}>{card.challenge}</Text>
+      </View>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={[styles.flipBox, { flex: 1, backgroundColor: colors.surface2, borderColor: colors.border }]}>
+          <Text style={{ color: colors.textMuted, fontSize: 10, marginBottom: 4 }}>المدة</Text>
+          <Text style={[styles.flipLabel, { color: colors.gold }]}>{card.duration}</Text>
+        </View>
+        <View style={[styles.flipBox, { flex: 2, backgroundColor: colors.surface2, borderColor: colors.border }]}>
+          <Text style={{ color: colors.textMuted, fontSize: 10, marginBottom: 4 }}>الفائدة</Text>
+          <Text style={[{ color: colors.textSecondary, fontSize: 12, textAlign: "right", lineHeight: 18 }]}>{card.benefit}</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 function CardContent({ card }: { card: FeedCard }) {
   switch (card.type) {
     case "quote": return <QuoteContent card={card} />;
@@ -185,6 +212,7 @@ function CardContent({ card }: { card: FeedCard }) {
     case "tool_spotlight": return <ToolSpotlightContent card={card} />;
     case "power_question": return <PowerQuestionContent card={card} />;
     case "daily_fact": return <DailyFactContent card={card} />;
+    case "dopamine_detox": return <DopamineDetoxContent card={card} />;
   }
 }
 
@@ -224,6 +252,7 @@ function FullscreenCard({
     if (card.type === "tool_spotlight") return `${card.toolName}: ${card.what}`;
     if (card.type === "power_question") return card.question;
     if (card.type === "daily_fact") return card.fact;
+    if (card.type === "dopamine_detox") return `تحدي: ${card.challenge} (${card.duration})`;
     return "";
   }, [card]);
 

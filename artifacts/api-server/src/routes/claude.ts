@@ -9,7 +9,11 @@ const MAX_MESSAGES_PER_REQUEST = 20;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 
-const APP_SECRET = process.env.RAFEEQ_APP_SECRET ?? "rafeeq-internal-v1";
+const APP_SECRET = process.env.RAFEEQ_APP_SECRET;
+if (!APP_SECRET && process.env.NODE_ENV === "production") {
+  console.error("[claude] RAFEEQ_APP_SECRET is not set — API endpoint is unprotected in production!");
+}
+const EFFECTIVE_SECRET = APP_SECRET ?? (process.env.NODE_ENV !== "production" ? "rafeeq-internal-v1" : "");
 
 const ipRequestMap = new Map<string, { count: number; windowStart: number }>();
 
@@ -34,7 +38,7 @@ function isRateLimited(ip: string): boolean {
 router.post("/claude/chat", async (req, res) => {
   try {
     const appKey = req.headers["x-rafeeq-key"] ?? req.body?.appKey;
-    if (appKey !== APP_SECRET) {
+    if (!EFFECTIVE_SECRET || appKey !== EFFECTIVE_SECRET) {
       res.status(401).json({ error: "غير مصرح" });
       return;
     }

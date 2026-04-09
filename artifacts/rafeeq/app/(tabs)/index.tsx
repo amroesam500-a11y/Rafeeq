@@ -498,6 +498,29 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {rafeeq.day > 1 && (
+          <View style={[styles.card, { backgroundColor: colors.surface1, borderColor: colors.goldBorder, marginBottom: 10 }]}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <Text style={{ fontSize: 16 }}>⚔️</Text>
+              <Text style={[{ color: colors.gold, fontWeight: "bold", fontSize: 14 }]}>معركة الأمس</Text>
+            </View>
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <View style={[{ flex: 1, borderRadius: 10, padding: 10, backgroundColor: colors.surface2, borderColor: colors.border, borderWidth: 1 }]}>
+                <Text style={{ color: colors.textMuted, fontSize: 10, marginBottom: 4 }}>اليوم السابق {rafeeq.day - 1}</Text>
+                <Text style={{ color: rafeeq.streak >= 1 ? colors.green : colors.red, fontWeight: "bold", fontSize: 16 }}>
+                  {rafeeq.streak >= 1 ? "✓ انتصرت" : "✗ غبت"}
+                </Text>
+              </View>
+              <View style={[{ flex: 2, borderRadius: 10, padding: 10, backgroundColor: colors.goldGlow, borderColor: colors.gold + "44", borderWidth: 1 }]}>
+                <Text style={{ color: colors.textMuted, fontSize: 10, marginBottom: 4 }}>هدف اليوم {rafeeq.day}</Text>
+                <Text style={{ color: colors.gold, fontWeight: "bold", fontSize: 13 }}>
+                  {completedCount === 0 ? "لم تبدأ بعد ⏳" : completedCount < HABITS.length / 2 ? "في البداية 🔥" : "تقدم رائع! 💪"}
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
+
         <BossCard day={rafeeq.day} bossHp={rafeeq.bossHp} bossDefeated={rafeeq.bossDefeated} />
 
         <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>عادات اليوم ⚡</Text>

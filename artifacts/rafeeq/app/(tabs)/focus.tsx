@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -128,6 +129,12 @@ function getMysteryIcon(icon: string): FeatherName {
   return MYSTERY_ICON_MAP[icon] ?? "star";
 }
 
+const PRE_SESSION_STEPS = [
+  { id: "breathe", title: "استعد", instruction: "خذ 3 أنفاس عميقة. اغلق كل التطبيقات الأخرى. أنت على وشك منطقة التركيز.", icon: "wind" as FeatherName },
+  { id: "intent", title: "نيتك", instruction: "ما الشيء الواحد الذي لو أكملته ستشعر بالانجاز؟", icon: "target" as FeatherName },
+  { id: "energy", title: "انطلق", instruction: "ضع هاتفك بعيداً. لا سوشيال. لا تنبيهات. الوقت الآن للتركيز الحقيقي.", icon: "zap" as FeatherName },
+];
+
 export default function FocusScreen() {
   const colors = useColors();
   const rafeeq = useRafeeq();
@@ -140,6 +147,9 @@ export default function FocusScreen() {
   const [stars, setStars] = useState(0);
   const [sessions, setSessions] = useState<Array<{ date: string; duration: number; task: string; stars: number }>>([]);
   const [mysteryContent, setMysteryContent] = useState<MysteryContent | null>(null);
+  const [showRitual, setShowRitual] = useState(false);
+  const [ritualStep, setRitualStep] = useState(0);
+  const [pulseCount, setPulseCount] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -172,6 +182,12 @@ export default function FocusScreen() {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             return 0;
           }
+          const totalSecs = selectedDuration.minutes * 60;
+          const elapsed = totalSecs - t + 1;
+          if (elapsed > 0 && elapsed % 600 === 0) {
+            setPulseCount(c => c + 1);
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+          }
           return t - 1;
         });
       }, 1000);
@@ -180,6 +196,14 @@ export default function FocusScreen() {
   }, [running]);
 
   const startTimer = useCallback(() => {
+    setShowRitual(true);
+    setRitualStep(0);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  }, []);
+
+  const confirmStartTimer = useCallback(() => {
+    setShowRitual(false);
+    setPulseCount(0);
     setTimeLeft(selectedDuration.minutes * 60);
     setCompleted(false);
     setRunning(true);
@@ -225,8 +249,56 @@ export default function FocusScreen() {
   const todaySessions = sessions.filter(s => s.date === today);
   const todayMinutes = todaySessions.reduce((sum, s) => sum + s.duration, 0);
 
+  const currentRitualStep = PRE_SESSION_STEPS[ritualStep];
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
+      <Modal visible={showRitual} transparent animationType="fade">
+        <View style={[styles.overlay, { backgroundColor: "rgba(0,0,0,0.92)" }]}>
+          <View style={[styles.ritualBox, { backgroundColor: colors.surface1, borderColor: colors.goldBorder }]}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 16 }}>
+              {PRE_SESSION_STEPS.map((_, i) => (
+                <View key={i} style={[styles.ritualDot, {
+                  backgroundColor: i <= ritualStep ? colors.gold : colors.surface3,
+                  flex: 1, marginHorizontal: 3,
+                }]} />
+              ))}
+            </View>
+            <Feather name={currentRitualStep.icon} size={36} color={colors.gold} style={{ alignSelf: "center", marginBottom: 16 }} />
+            <Text style={[styles.ritualTitle, { color: colors.gold }]}>{currentRitualStep.title}</Text>
+            <Text style={[styles.ritualDesc, { color: colors.textSecondary }]}>{currentRitualStep.instruction}</Text>
+            {ritualStep === 1 && (
+              <TextInput
+                style={[styles.ritualInput, { color: colors.textPrimary, borderColor: colors.border, backgroundColor: colors.surface2 }]}
+                value={task}
+                onChangeText={setTask}
+                placeholder="اكتب مهمتك هنا..."
+                placeholderTextColor={colors.textMuted}
+                textAlign="right"
+              />
+            )}
+            <TouchableOpacity
+              style={[styles.ritualNext, { backgroundColor: colors.gold }]}
+              onPress={() => {
+                if (ritualStep < PRE_SESSION_STEPS.length - 1) {
+                  setRitualStep(s => s + 1);
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                } else {
+                  confirmStartTimer();
+                }
+              }}
+            >
+              <Text style={{ color: "#0d0d0f", fontWeight: "bold", fontSize: 16 }}>
+                {ritualStep < PRE_SESSION_STEPS.length - 1 ? "التالي ←" : "ابدأ التركيز ⚡"}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setShowRitual(false)} style={{ marginTop: 12, alignSelf: "center" }}>
+              <Text style={{ color: colors.textMuted, fontSize: 12 }}>إلغاء</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
       <ScrollView contentContainerStyle={[styles.container, { paddingBottom: 100 }]} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.gold }]}>ساحة التركيز ⚔️</Text>
@@ -278,6 +350,14 @@ export default function FocusScreen() {
             </View>
           </Animated.View>
         </View>
+        {running && pulseCount > 0 && (
+          <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginBottom: 10 }}>
+            {Array.from({ length: pulseCount }).map((_, i) => (
+              <View key={i} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.gold }} />
+            ))}
+            <Text style={{ color: colors.gold, fontSize: 12, marginLeft: 4 }}>×{pulseCount} نبضة 🔥</Text>
+          </View>
+        )}
 
         <View style={styles.controls}>
           {!running && !completed && (
@@ -392,4 +472,11 @@ const styles = StyleSheet.create({
   mysteryReveal: { borderRadius: 16, padding: 20, borderWidth: 1, alignItems: "center" },
   mysteryRevealTitle: { fontSize: 18, fontWeight: "bold", marginTop: 10, marginBottom: 10 },
   mysteryRevealText: { fontSize: 14, lineHeight: 24, textAlign: "right" },
+  overlay: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
+  ritualBox: { width: "100%", borderRadius: 20, padding: 24, borderWidth: 1 },
+  ritualDot: { height: 4, borderRadius: 2 },
+  ritualTitle: { fontSize: 22, fontWeight: "bold", textAlign: "center", marginBottom: 12 },
+  ritualDesc: { fontSize: 15, textAlign: "center", lineHeight: 24, marginBottom: 16 },
+  ritualInput: { borderRadius: 10, borderWidth: 1, padding: 12, minHeight: 70, textAlignVertical: "top", marginBottom: 16, fontSize: 14 },
+  ritualNext: { borderRadius: 12, padding: 16, alignItems: "center" },
 });

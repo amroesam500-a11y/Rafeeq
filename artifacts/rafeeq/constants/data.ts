@@ -470,6 +470,27 @@ export const FEED_CARDS_STATIC = [
     idea: "الشركات الصغيرة تحتاج CRM بسيطاً. ابنِ قالب Notion متكامل مع AI ووكيل تلقائي. بيعه مرة واحدة + صيانة شهرية.",
     firstStep: "ابنِ نموذج CRM بـ Notion وأضف صف 'ملاحظات AI' يلخص كل عميل.",
   },
+  {
+    id: "f51",
+    type: "dopamine_detox",
+    challenge: "لا سوشيال ميديا من بعد المغرب حتى النوم",
+    duration: "ساعتان",
+    benefit: "ينام دماغك بشكل أعمق ويصحى أكثر إبداعاً",
+  },
+  {
+    id: "f52",
+    type: "dopamine_detox",
+    challenge: "ابدأ صباحك ساعة كاملة بدون هاتف",
+    duration: "60 دقيقة",
+    benefit: "تبرمج دماغك على التركيز قبل الإدمان اليومي",
+  },
+  {
+    id: "f53",
+    type: "dopamine_detox",
+    challenge: "يوم واحد بدون يوتيوب أو نتفليكس",
+    duration: "يوم كامل",
+    benefit: "تُعيد تشكيل مسارات المكافأة في دماغك",
+  },
 ];
 
 export const SWIPE_CARDS = [

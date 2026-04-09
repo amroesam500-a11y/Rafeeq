@@ -61,6 +61,14 @@ export interface DailyFactCard {
   fact: string;
 }
 
+export interface DopamineDetoxCard {
+  id: string;
+  type: "dopamine_detox";
+  challenge: string;
+  duration: string;
+  benefit: string;
+}
+
 export type FeedCard =
   | QuoteCard
   | AiTipCard
@@ -70,4 +78,5 @@ export type FeedCard =
   | IncomeIdeaCard
   | ToolSpotlightCard
   | PowerQuestionCard
-  | DailyFactCard;
+  | DailyFactCard
+  | DopamineDetoxCard;
