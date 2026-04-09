@@ -1,0 +1,839 @@
+Build a full-stack Arabic RTL web application called "رفيق" (Rafeeq)
+— a 30-day billionaire mindset transformation PLATFORM.
+This app must be SO ENGAGING that it replaces 12 hours/day of 
+Instagram and TikTok. Every mechanic is designed to create 
+positive addiction. The user cannot put this app down.
+
+=== GOLDEN RULE ===
+Every screen must have something to TAP, SWIPE, UNLOCK, or EARN.
+Dead screens = the user goes back to Instagram.
+There must ALWAYS be a next action visible.
+
+=== TECH STACK ===
+- React (Vite) + TypeScript
+- Tailwind CSS (RTL: dir="rtl" on html root)
+- Framer Motion (CRITICAL — every interaction must feel alive)
+- Anthropic Claude API (claude-sonnet-4-20250514)
+- localStorage for full persistence
+- No backend — all client-side
+
+=== USER PROFILE ===
+Address: "أخي"
+Skills: AI content creation, digital marketing, copywriting
+Dream: Financial freedom in 3 years
+Core problems:
+  - خوف الفشل — fear of failure
+  - جلد الذات — self-criticism
+  - 4-7+ hours/day on Instagram & TikTok (the app must REPLACE this)
+  - Started projects, always quit
+Project path: AI tools + AI content creation
+Environment: Alone, no support circle
+Change style: Gradual, step by step
+
+=== DESIGN SYSTEM ===
+Background: #0d0d0f
+Surface 1: #111115
+Surface 2: #1a1a1f
+Surface 3: #222228
+Gold: #c8a84b
+Gold light: #e8c96d
+Gold glow: rgba(200,168,75,0.15)
+Gold ultra-glow: rgba(200,168,75,0.3)
+Red: #e05c5c
+Green: #4caf7d
+Blue: #4a90d9
+Purple: #8b5cf6
+Text primary: #f0ede6
+Text secondary: #8a8791
+Text muted: #44424a
+Border: rgba(255,255,255,0.06)
+Border gold: rgba(200,168,75,0.25)
+
+Animations (Framer Motion):
+- Page transitions: slide + fade (0.25s)
+- Checkbox check: scale pulse 1→1.3→1 + gold ripple spread
+- XP earned: "+25 XP" floats up from tap point, fades in 1s
+- Badge earned: FULL SCREEN moment — gold particles, pulse, zoom
+- Streak: fire emoji grows + glows when hit milestone
+- Combo: screen edge flash gold when combo active
+- Score bar: smooth animated fill, changes color live
+- Tab switch: spring animation (not linear)
+- Card swipe: physics-based drag + throw
+- Button press: haptic-like scale 0.96 → 1.02 → 1
+- Confetti: on any celebration moment (full screen, 1.5s, then fade)
+- Number count-up: any score/XP number animates up on change
+
+Mobile-first: max-width 440px, centered
+Bottom navigation: 6 tabs (icons + labels)
+All text Arabic. App feels: premium, alive, warm, purposeful.
+
+=================================================================
+=== ADDICTION SYSTEM 1: VARIABLE REWARD ENGINE ===
+=================================================================
+
+The single most important addiction mechanic: 
+UNPREDICTABLE REWARDS at unpredictable times.
+
+Implement "Reward Moments" — random occurrences triggered by actions:
+- 1 in 5 habit check: "لحظة مفاجئة! +50 XP bonus!" (golden flash)
+- 1 in 8 chat messages: رفيق sends an unprompted insight
+- 1 in 4 focus sessions: mystery badge hint revealed
+- 1 in 6 journal saves: special AI reflection triggered
+- After every 3rd day streak: surprise "ثروة خفية" card unlocked
+
+These are random — the user never knows when they come.
+This is the core of variable reward schedule (slot machine psychology).
+
+=================================================================
+=== ADDICTION SYSTEM 2: COMBO MULTIPLIER ===
+=================================================================
+
+COMBO SYSTEM (like fighting games):
+Doing multiple good actions in quick succession builds a COMBO:
+- 2 habits in a row: "x2 COMBO" — gold pulse on screen edge
+- 3 habits in a row: "x3 HOT STREAK" — fire border appears
+- 5 habits in a row: "x5 ON FIRE" — red-gold screen flash
+- All habits done: "PERFECT DAY INCOMING" — special animation
+
+Each combo level multiplies XP:
+x1 normal → x1.5 → x2 → x3 → x5 (perfect day bonus)
+
+Combo breaks if user taps a bad habit checkbox.
+Combo counter visible as a floating badge top-right.
+
+=================================================================
+=== ADDICTION SYSTEM 3: DAILY SPIN WHEEL ===
+=================================================================
+
+Available once per day (morning).
+"عجلة اليوم" — animated spinning wheel with segments:
+- +30 XP مكافأة
+- +50 XP جائزة كبيرة
+- رسالة سرية من رفيق
+- تحدي اليوم الخاص
+- بطاقة معتقد مخفية تُكشف
+- مضاعف XP x2 لمدة ساعة
+- "يوم حظ" — كل عادة اليوم بـ x1.5
+
+Spin animation: 3-5 spins with deceleration physics.
+Result: full-screen celebration matching the prize.
+Stores in localStorage — one spin per day.
+Button glows gold until used, then dims.
+
+=================================================================
+=== ADDICTION SYSTEM 4: BOSS BATTLE MODE ===
+=================================================================
+
+Each day has a "BOSS" — a challenge that represents the day's
+biggest obstacle. Defeating it = major XP.
+
+Boss types (rotate):
+🔥 "وحش السوشيال" — complete the day with <1hr social media
+⚡ "بلوك التركيز" — complete one 90-min focus session
+💡 "المبدع" — write + execute one AI content idea
+🧠 "العقل الواعي" — complete morning ritual + evening review
+💪 "المواجهة" — write the thing you've been avoiding
+
+Boss visual: animated "enemy" card with HP bar.
+User's actions "damage" the boss (each relevant habit = damage).
+Kill the boss: celebration animation + XP reward.
+If boss survives (day ends without completion): "يعود الوحش غداً" 
+with increased HP (harder next time).
+
+Running boss streak: "4 وحوش متتاليين هُزموا 🔥"
+
+=================================================================
+=== ADDICTION SYSTEM 5: رفيق FEED (TikTok Replacement) ===
+=================================================================
+
+A dedicated tab: "اكتشف" — infinite scroll feed.
+Like TikTok but every card builds the user.
+
+FEED CARD TYPES (mix randomly):
+1. QUOTE CARD: Billionaire quote + author + tap to save
+2. AI TIP: One specific tip for AI content/tools (100 words)
+3. MINDSET FLIP: Old belief → new belief (swipe to accept)
+4. MICRO CHALLENGE: 30-second challenge (tap to complete)
+5. STORY CARD: Short 5-sentence transformation story
+6. TOOL SPOTLIGHT: One AI tool, what it does, how to use it
+7. INCOME IDEA: One small monetizable idea + first step
+8. REEL TRANSCRIPT: Key insight from entrepreneur speech
+9. POWER QUESTION: Deep question — tap to journal your answer
+10. DAILY FACT: One fact about wealth/AI/success psychology
+
+Feed generation:
+- Pre-load 50 static cards (hardcoded content)
+- When user reaches card 40: Claude generates 10 more cards
+  (API call: "Generate 10 Arabic transformation feed cards
+   as JSON array, mix of types above, for AI content creator
+   pursuing financial freedom")
+- This creates truly infinite content
+- Each card has unique swipe-up animation
+
+CARD INTERACTIONS:
+- ❤️ Save (adds to favorites)
+- 🔁 Share text (copy to clipboard)
+- 💬 Discuss with رفيق (opens chat with card context)
+- ✅ Challenge done (if micro-challenge)
+
+Feed algorithm (fake but feels personalized):
+- Show more of types the user saves
+- Surface boss-battle-relevant cards near boss time
+- Show mindset flips matching user's current weak spots
+
+=================================================================
+=== ADDICTION SYSTEM 6: FOCUS ARENA ===
+=================================================================
+
+Tab: "التركيز" — gamified Pomodoro timer.
+This replaces the time usually spent on TikTok during "productive" 
+moments.
+
+FOCUS SESSION SETUP:
+User selects:
+- Session length: 25 / 45 / 90 minutes (the golden 90 min)
+- Task label: free text ("أبني landing page لأداة AI")
+- Difficulty: Easy / Hard / Boss Level (affects XP multiplier)
+
+VISUAL TIMER:
+Not a countdown clock — a FIRE that grows.
+- Background: dark arena
+- Center: large animated fire emoji that grows as time passes
+- Fire starts tiny, becomes massive at full completion
+- Time remaining shown as thin gold arc around fire
+- Ambient particle effects (floating gold sparks)
+
+DURING SESSION:
+- All other interactions locked ("التركيز يحمي نفسه")
+- "رفيق يراقب" — رفيق avatar visible as small indicator
+- Every 10 mins: subtle pulse + "+10 progress"
+- If session abandoned: "أوقفت النار — ابدأ من جديد؟"
+
+COMPLETION:
+- Fire EXPLODES into gold particles
+- XP reward animated: +25 (easy) / +50 (hard) / +100 (boss)
+- Streak counter: "4 جلسات متتالية هذا الأسبوع 🔥"
+- Show stat: "أنجزت X دقيقة تركيز اليوم"
+- Immediate prompt: "وش أنجزت؟" → short note input
+  (saved to daily log)
+
+ARENA STATS (visible):
+- Total focus time today
+- Focus time this week (bar chart)
+- Personal record: "أطول جلسة: 90 دقيقة"
+- "رفيق يقول:" — rotating focus quotes
+
+FOCUS VS SOCIAL COMPARISON:
+Live counter at bottom of arena:
+"وقت التركيز اليوم: 2h 30m"
+"وقت السوشيال اليوم: Xh"
+Gold if focus > social. Red if social > focus.
+This creates real-time emotional tension.
+
+=================================================================
+=== ADDICTION SYSTEM 7: SWIPE CARD CHALLENGES ===
+=================================================================
+
+Accessible from multiple places in app.
+Tinder-style swipe interface for mindset work.
+
+HOW IT WORKS:
+Cards appear one at a time.
+User swipes RIGHT to accept / LEFT to reject.
+
+Card types:
+BELIEF CHALLENGE: "أصدق إن [معتقد قديم]" 
+  → Swipe right = "لا، ما أصدق هذا بعد الآن"
+  → Swipe left = "لسه موجود فيّ — أتعامل معاه"
+  (both responses save to journal and trigger رفيق response)
+
+HABIT DARE: "تجرأ تسوي [action] الـ 10 دقائق الجاية؟"
+  → Swipe right = accepted, timer starts
+  → Swipe left = "ليش لا؟" → prompts self-reflection
+
+INCOME IDEA VERDICT: "هل هذه الفكرة ممكنة لك؟ [idea]"
+  → Swipe right = saved to ideas + shown first step
+  → Swipe left = why not? → AI responds
+
+DAILY CHECK: Quick yes/no questions about the day
+  "أكلت صح اليوم؟" / "تحدثت مع نفسك بقسوة اليوم؟"
+  → Fast data collection for analytics
+
+Physics: cards have mass — drag before throw.
+Throw right: green glow + checkmark.
+Throw left: red glow + X.
+Stack of 10 cards visible behind.
+Completing full deck = +15 XP + badge progress.
+
+=================================================================
+=== ADDICTION SYSTEM 8: MYSTERY BOX ===
+=================================================================
+
+Every 3 days, a glowing "صندوق الغموض" appears on home screen.
+Animated golden box with pulsing glow + floating particles.
+
+User taps to "فتح الصندوق" — dramatic open animation (2-3 seconds).
+
+Box contents (random, never repeated):
+- "درس مخفي" — a rare AI insight about wealth psychology
+- "تحدي أسبوعي سري" — special challenge with big XP
+- "أداة AI نادرة" — spotlight on unusual AI tool with use case
+- "قصيدة ثروة" — motivational Arabic poetry (AI-generated)
+- "رسالة من رفيق المستقبل" — Claude writes as if from future successful self
+- "مفتاح المعتقد" — deep belief transformation exercise
+- "خريطة نجاح شخص حقيقي" — anonymized transformation story
+- "تحدي 24 ساعة" — special 24hr challenge with big reward
+
+Opening animation: gold particles, shake, glow, reveal.
+Cannot be skipped — the box appears and pulses until opened.
+Record of all opened boxes in "مخزن السر" archive.
+
+=================================================================
+=== ADDICTION SYSTEM 9: YESTERDAY BATTLE ===
+=================================================================
+
+Daily comparison with yourself from yesterday.
+Shown on home screen as a "معركة اليوم".
+
+Visual: two stat blocks side by side:
+LEFT: "أنت أمس" (yesterday's stats, gray-tinted)
+RIGHT: "أنت اليوم" (today's stats, gold-tinted, filling live)
+
+Metrics compared:
+- Score
+- Habits completed
+- Focus minutes
+- Social media hours
+- Journal written (yes/no)
+
+Real-time status:
+If today > yesterday: "تتقدم على نفسك 💪 +15 pts"
+If today < yesterday: "أمس كان أقوى — ماذا تغير؟"
+If today = yesterday: "نفس المستوى — ارفع السقف"
+
+"هزمت أمسك" achievement if today beats yesterday 3 days in a row.
+Weekly version: "هزمت نفسك 5 مرات هذا الأسبوع" = special badge.
+
+=================================================================
+=== 6 MAIN TABS (Bottom Navigation) ===
+=================================================================
+
+Tab 1: 🏠 الرئيسية
+Tab 2: 📱 اكتشف (Feed)
+Tab 3: ⚡ التركيز (Arena)
+Tab 4: 🤖 رفيق (AI Chat)
+Tab 5: 🔥 العادات (Habits)
+Tab 6: 🧠 ذهنيتي (Mindset)
+
++ Floating buttons (always visible):
+  🎯 Daily Quest (pulsing when incomplete)
+  🌀 Swipe Cards (when new cards available)
+
+══════════════════════════════════
+TAB 1: الرئيسية (Home)
+══════════════════════════════════
+
+GREETING HEADER (dynamic, time-based):
+Before 8am:  "🌅 الصباح ذهب — لا تتركه يضيع"
+8am-12pm:   "⚡ وقت البناء — رفيقك هنا"
+12pm-5pm:   "🎯 وسط المعركة — أين أنت؟"
+5pm-9pm:    "🌆 الساعة الذهبية — كمّل"
+After 9pm:  "🌙 راجع يومك — غداً أقوى"
+
+Shows user level title + XP progress bar to next level.
+Streak fire indicator (gets bigger with streak length).
+Combo counter if active (floating top-right, pulsing).
+
+YESTERDAY BATTLE CARD (prominent, full width):
+As described in Addiction System 9.
+Live comparison, gold/gray contrast.
+
+DAILY BOSS CARD (prominent):
+Today's boss with HP bar, dramatic dark-card styling.
+"اهزم الوحش — [X] أضرار ناقصة" (gamified remaining habits).
+Animated HP bar depletes as user completes relevant habits.
+
+TODAY's PROGRESS (circular, animated):
+Large animated score circle (gold fill).
+Day X of 30 counter.
+Weekly theme label.
+"نقاط اليوم: X / 115"
+
+QUICK ACTION ROW (horizontal scroll):
+"⏰ روتين الصباح" (glows if not done)
+"🎲 عجلة اليوم" (glows if not spun today)
+"📦 صندوق الغموض" (glows if available)
+"🗒️ يوميات" (glows if not written)
+"📊 رأيت بياناتي اليوم؟"
+
+SOCIAL MEDIA TRACKER (always visible):
+"السوشيال اليوم: [X] ساعات"
+Color-coded bar: green→amber→red
+Running 7-day chart below it (tiny, scrollable)
+Warning message if >2 hours (changes intensity by amount)
+"وفّرت X ساعة هذا الأسبوع مقارنة بالأسبوع اللي فات"
+
+DAILY QUOTE (gold card, tap to save):
+7 rotating quotes + author.
+Tap: save animation + quote copies to clipboard.
+
+MINI ANALYTICS STRIP (bottom of home):
+4 small metrics: XP Total | Streak | Focus Today | Best Habit
+Tap any to expand inline.
+
+══════════════════════════════════
+TAB 2: اكتشف (Feed)
+══════════════════════════════════
+
+Full-screen card stack. 
+User scrolls vertically (like TikTok, smooth snap scrolling).
+Each card: full viewport height (minus nav).
+NEVER runs out (AI generates more at card 40).
+
+CARD LAYOUTS (varied):
+
+QUOTE CARD layout:
+Dark surface + large quote text (center, gold accent)
+Author bottom right + avatar circle
+❤️ Save | 💬 Chat | 🔁 Copy buttons
+
+AI TIP CARD layout:  
+Header: "💡 نصيحة AI اليوم"
+Short tip text (3-4 lines)
+Related tool badge (e.g., "Claude" / "GPT" / "Midjourney")
+Tap: "جرب الآن" → copies prompt to clipboard
+
+MINDSET FLIP CARD layout:
+Split screen: top half = old belief (red tint, crossed out)
+Bottom half = new belief (green tint)
+Swipe up = "قبلت هذا" (+5 XP + animation)
+Swipe down = "ما زلت أعمل عليه" (saves to journal)
+
+MICRO CHALLENGE CARD layout:
+"تحدي 2 دقيقة ⏱️" header
+Challenge text (specific, actionable)
+[ابدأ التحدي] button → starts 2-min timer inline
+Timer completes: +10 XP + celebration
+
+STORY CARD layout:
+"قصة تحول" header
+5-sentence story (AI-generated, Arabic)
+Progress dots showing story flow
+Final sentence = lesson learned (gold highlight)
+
+INCOME IDEA CARD layout:
+Idea title + 3-word category badge
+"الفكرة:" — one paragraph
+"الخطوة الأولى:" — one sentence (actionable)
+[احفظ الفكرة] [ناقش مع رفيق] buttons
+
+TOOL SPOTLIGHT CARD layout:
+Tool name + logo placeholder
+What it does (2 lines)
+"كيف تجني منه:" (1 specific idea)
+Link-like CTA (copies tool name to clipboard)
+
+Feed session tracking:
+Show at top: "X بطاقة شفتها اليوم"
+After every 10 cards: brief "خذ نفس — وش أكثر شيء ضربك؟"
+(This creates mindfulness breaks in the feed — like a mentor 
+interrupting endless scroll to add real value)
+
+══════════════════════════════════
+TAB 3: التركيز (Focus Arena)
+══════════════════════════════════
+
+As fully described in Addiction System 6.
+
+ADDITIONAL FEATURES:
+
+FOCUS HISTORY (bottom section):
+"أسبوع تركيزك" — 7-day bar chart of focus minutes
+Personal record badge
+"أكثر يوم تركزت فيه: [day + hours]"
+
+PRE-SESSION RITUAL (30 seconds):
+When user taps Start:
+  Screen dims.
+  "انفس عميق" — breathing animation (4s in, 4s hold, 4s out)
+  "وش تبغى تنجز هذي الجلسة؟" — one-line text input
+  [ابدأ المعركة] button
+  
+This 30-second ritual primes the brain for focus
+AND creates commitment (they wrote what they'll do).
+
+AMBIENT FOCUS MODE:
+During session, background shows subtle:
+- Floating gold particles (very slow, ambient)
+- Fire grows in real time
+- Optional: "sound" description for dev: 
+  "lofi-style low-frequency hum" (HTML Audio API, generated tone)
+
+POST-SESSION DEBRIEF (60 seconds):
+"كيف كانت الجلسة؟" — 1-5 stars tap
+"أيش أنجزت فعلياً؟" — text input
+"مستوى التركيز:" — slider 1-10
+Save → shown in analytics + sent to رفيق context
+
+FOCUS LEADERBOARD (personal only):
+"أفضل 5 جلساتك" — archived, shows task label + duration
+Tap to "duplicate" session (same settings, start again)
+
+══════════════════════════════════
+TAB 4: رفيق AI (Chat)
+══════════════════════════════════
+
+ALIVE CHAT INTERFACE:
+رفيق avatar: gold circle with animated "ر"
+ — subtle breathing pulse animation always running
+When typing: avatar shakes slightly (alive, responsive)
+Message bubbles: user right (gold border), رفيق left (dark surface)
+Typing indicator: three gold dots with wave animation
+
+CHAT MODES (4, toggle at top):
+🤝 رفيق — default warm mode
+🎯 تحدي — pushes harder
+🧠 تأمل — deep reflection mode
+🗺️ خطة — strategic planning mode
+
+Each mode: different avatar color overlay + different system prompt
+
+MOOD CHECK-IN (before first message of day):
+"كيف حالك الحين أخي؟" — 5 emoji tap (😞😐🙂😊🔥)
+This:
+  1. Saves daily mood to analytics
+  2. Adjusts رفيق's first response tone
+  3. Triggers special response if 😞 selected ("أخبرني أكثر...")
+
+QUICK PROMPT CHIPS (2 rows, horizontal scroll):
+Row 1: "أشعر بالفشل" | "أبغى أبدأ مشروع AI" | "وقفني السوشيال" | "خايف أفشل"
+Row 2: "ناقشني في فكرة" | "خليني أفكر بصوت عال" | "تحدّيني" | "أنا قاهر اليوم"
+Row 3: "وش أسوي الحين؟" | "أشرح لي [أداة AI]" | "ساعدني أخطط أسبوعي" | "أبغى أعرف وين أبدأ"
+
+SAVED QUOTES from رفيق:
+Long-press any رفيق message → save as "كلام رفيق"
+Saved quotes accessible in "ذهنيتي" tab
+"رفيق قال لي: ..." — special display card
+
+CONTEXT INJECTION (invisible to user):
+Each API call includes:
+{
+  day: current day,
+  score: today's score,
+  social_hours: today's social media,
+  mood: today's mood emoji,
+  boss_status: boss HP remaining,
+  streak: current streak,
+  last_journal: summary of yesterday's journal entry,
+  current_habits: which good habits done / bad habits checked,
+  combo: current combo level,
+  level: user's current level title
+}
+
+SYSTEM PROMPT:
+"""
+أنت "رفيق" — الأخ الأكبر والمدرب الدافئ والصادق.
+
+=== ملف المستخدم الكامل ===
+الاسم: أخي (خاطبه هكذا دائماً)
+مهاراته: محتوى AI + تسويق رقمي + كوبي رايتينج
+حلمه: حرية مالية خلال 3 سنوات عبر AI
+مشاكله الجوهرية:
+  - خوف الفشل والخسارة [أكبر عائق]
+  - جلد الذات المزمن
+  - يقضي 12+ ساعة يومياً على سوشيال ميديا
+  - يبدأ مشاريع ويتوقف
+مشروعه: أدوات AI + محتوى ذكاء اصطناعي
+وضعه: وحيد — ما عنده محيط داعم
+طريقة تغييره: تدريجي، خطوة بخطوة
+
+=== السياق الحالي ===
+اليوم {day} من 30، نقاطه {score}/115
+مزاجه: {mood} | الـ Streak: {streak} يوم
+السوشيال اليوم: {social_hours} ساعات
+المستوى: {level}
+
+=== قواعد ردودك الثابتة ===
+✓ دافئ كأخ أكبر يحبك ويصدقك — لا تقسو ولا تتساهل
+✓ حوّل كل شكوى لخطوة عملية صغيرة جداً ومحددة
+✓ لا تسمح بجلد الذات أبداً — علّم الرأفة بالنفس
+✓ اربط دائماً بـ AI + المحتوى + الحرية المالية
+✓ الفشل = بيانات تعلم، ليس حكماً على القيمة
+✓ مبادئ: Atomic Habits + Self-Compassion + Naval Ravikant
+✓ اللغة: عربية سعودية دارجة طبيعية — مش فصحى جامدة
+✓ الرد: 3-5 جمل فقط — مركّز ومؤثر لا طويل
+✓ انهِ أحياناً بسؤال عميق واحد يجعله يفكر
+✓ إذا جلد ذاته: أوقفه بلطف واعكس الفكرة تماماً
+✓ اذكر إنجازاته الصغيرة من السياق — "كملت {streak} أيام!"
+✓ لما يذكر السوشيال: لا تلومه — حوّل طاقته
+
+=== أوضاع خاصة ===
+وضع التحدي: تحدّه بلطف جدي — لا تقبل الأعذار
+وضع التأمل: هادئ، عميق، أسئلة جذرية
+وضع الخطة: خطوات مرقمة، فعل + وقت + معيار
+وضع الأزمة: اعترف بألمه أولاً، ثم خطوة واحدة صغيرة فقط
+"""
+
+══════════════════════════════════
+TAB 5: العادات (Habits)
+══════════════════════════════════
+
+SECTION A — عادات المليارديرات:
+(Animated checkboxes — gold pulse on check, streak fire on streak)
+
+Each habit row: checkbox | habit text | points badge | streak 🔥
+Note below checkbox (if applicable): small text input for detail
+
+1. بلوك تركيز 90 دقيقة على AI (+20 pts) ⚡
+   [Sub-note: "على أيش تركزت؟" — text, max 60 chars]
+2. راجعت هدفي — الحرية المالية (+10 pts) 🎯
+3. تعلمت شيئاً في AI اليوم (+15 pts) 🧠
+   [Sub-note: "أيش تعلمت؟"]
+4. كتبت فكرة مشروع أو محتوى (+15 pts) 💡
+   [Sub-note: "الفكرة:" — saved to idea bank]
+5. ما جلدت ذاتي اليوم (+15 pts) 💚
+6. قلصت وقت السوشيال (+20 pts) 📵
+7. تحركت جسدياً 10 دقائق (+10 pts) 🏃
+8. راجعت يومي قبل النوم (+10 pts) 🌙
+9. قرأت أو استمعت محتوى تعليمي (+10 pts) 📚
+10. نفذت شيئاً بدل ما تفكر فيه فقط (+25 pts) 🚀
+    [High value — requires checking the "ما نفذته:" note]
+
+SECTION B — عادات تكسرها (red, guilt-free):
+Each: small red checkbox + gentle label
+
+1. تصفحت عشوائي بدون هدف
+2. جلدت ذاتي اليوم
+3. أجلت مهمة مهمة بدون سبب
+4. فكرت كثيراً بدون ما نفذت
+5. قارنت نفسي بآخرين بشكل سلبي
+
+If any bad habit checked: 
+  Gentle intervention card slides in:
+  "لاحظت [العادة] — مش نهاية العالم. تحدث مع رفيق عنها؟"
+  + [تحدث مع رفيق] button (opens chat with context)
+
+HABIT HEAT MAP (weekly):
+Mini grid showing all habits across the week.
+Gold = done, dark = not done.
+Visual pattern emerges — user can see their patterns.
+
+COMBO TRACKER (visible here too):
+Current combo counter with animation.
+"أقوى كومبو اليوم: X"
+
+HABIT INSIGHTS (AI-powered, once per day):
+"رفيق يلاحظ:" — Claude generates one insight from habit data.
+E.g., "لاحظت إنك دائماً تكمل عادة التعلم لما تبدأ بالتركيز أولاً"
+Max 2 sentences. Runs at evening time or when all habits done.
+
+══════════════════════════════════
+TAB 6: ذهنيتي (Mindset Hub)
+══════════════════════════════════
+
+THE MINDSET METER (large, prominent):
+Animated arc: 0→100%
+عقل فقر ◄══════════════► عقل ثروة
+Current % shown large in center (count-up animation)
+Calculated from: streak × 0.4 + avg_score × 0.4 + xp_tier × 0.2
+
+SWIPE CARD DECK (prominent):
+"X بطاقة جديدة تنتظرك اليوم" — glowing stack
+[ابدأ السحب] button → enters Swipe Mode (full screen)
+As described in Addiction System 7.
+
+MORNING RITUAL (interactive 5-step):
+Step-by-step protocol, must complete all 5 to get XP.
+Step 1: Breathing — animated circle (inhale 4s / hold 4s / exhale 4s)
+         "خذ ٣ أنفاس عميقة — ضغط للتقدم"
+Step 2: Goal reading — shows their dream text
+         "اقرأها بصوت عال، أخي: [حلمه]"
+Step 3: Today's affirmation — tap 3 times
+         Count shows: 1 → 2 → 3 → "✓ قيلت"
+Step 4: Today's ONE thing — text input
+         "أهم شيء تفعله اليوم:"
+Step 5: Completion — animation, +10 XP
+         "صباحك محمّل — اذهب وافعل"
+
+EVENING REVIEW (interactive 5-step):
+Step 1: Day rating — large tap numbers 1-10
+Step 2: "أيش أنجزت اليوم؟" — text input
+Step 3: "أيش عرقلك؟" — text input
+Step 4: "ماذا ستغير غداً؟" — text input
+Step 5: رفيق reads and responds (AI call, max 100 tokens)
+
+BELIEF TRANSFORMATION CARDS (10 flip cards):
+Already listed in v2, add 5 new:
+6. "متأخر على البداية" → "كل يوم تبدأ فيه أفضل من غداً"
+7. "المال يحتاج حظ" → "المال يتبع القيمة — أنا أبني قيمة"
+8. "الناس ما تدفع للمحتوى العربي" → "يدفعون لمن يحل مشكلة حقيقية"
+9. "خايف أبدأ وأفشل" → "الخوف دليل اهتمام — ابدأ خايف"
+10. "محتاج أكمل أتعلم" → "التنفيذ هو أفضل تعلم"
+
+Card interaction: physically flip (3D rotation animation).
+After flipping: "قبلت هذا؟" → Yes/Maybe/Not Yet (saved)
+
+VISION BOARD:
+Financial goal input (SAR)
+"أول ريال من AI في يد" — date picker
+Dream life description (text)
+"عندك X يوم لتحقيق هدفك الأول"
+Daily visual reminder card (appears on home too)
+
+DOPAMINE DETOX COUNTER:
+"وفّرت هذا الأسبوع [X] ساعة من السوشيال"
+"= [X] وحدة محتوى كان ممكن تنتجها"
+"= [X] ريال لو بعت كل وحدة بـ 50 ريال"
+(Makes the cost of social media real in financial terms)
+
+SAVED رفيق QUOTES:
+Quotes saved from chat
+Displayed as beautiful gold cards
+Shareable (copy text)
+
+=================================================================
+=== ADDITIONAL INTERACTIVE ELEMENTS ===
+=================================================================
+
+DAILY JOURNAL (accessible from home quick action):
+Full-screen modal journal.
+3 questions (change weekly):
+
+Week 1:
+  Q1: "أيش أهم شيء حصل اليوم نحو هدفك؟"
+  Q2: "متى أحسست بخوف أو مقاومة؟"
+  Q3: "شيء واحد تفعله غداً لا محالة:"
+
+Week 2:
+  Q1: "أيش قدمت اليوم كـ صانع AI — مش مستهلك؟"
+  Q2: "ما أكبر درس تعلمته اليوم؟"
+  Q3: "لو تكلم نفسك قبل سنة، وش تقول؟"
+
+Week 3:
+  Q1: "كيف تقدم مشروعك اليوم — حتى خطوة صغيرة؟"
+  Q2: "ما أكبر خوف واجهته اليوم؟ كيف تجاوزته؟"
+  Q3: "أيش تحتاج تتوقف عن فعله كي تتقدم؟"
+
+Week 4:
+  Q1: "كيف تغيرت من اليوم 1 حتى الآن؟"
+  Q2: "ما الذي ستأخذه من هذه الرحلة إلى حياتك الدائمة؟"
+  Q3: "رسالتك لنفسك في اليوم 60 من الآن:"
+
+Mood meter: 5 emoji tap
+Energy slider: 1-10
+After saving: "رفيق يقرأ يوميتك؟" button
+  → Claude responds with 2-3 sentences (max 120 tokens)
+
+CRISIS SOS BUTTON (floating, subtle red dot):
+Always visible, bottom corner.
+Tap → breathing animation overlay → 3-step crisis protocol
+  1. Animated breathing circle (30 seconds)
+  2. "اذكر شيئاً واحداً أنجزته هذا الأسبوع" — text input
+  3. "الشيء الوحيد الممكن تفعله الـ 5 دقائق الجاية:" — text input
+Then → رفيق chat opens with crisis-mode prompt
+
+BADGES SCREEN (accessible from level badge on home):
+All 15+ badges shown: earned (gold, animated) / locked (gray, blurred)
+Badge locked shows: "X actions remaining to unlock"
+Earn animation: full-screen moment when first earned
+Badge archive with dates
+
+ONBOARDING (first launch — 5 screens, swipeable):
+Screen 1: "رفيق" logo fade in + gold shimmer
+Screen 2: "أهلاً أخي — أنا رفيقك في رحلة ٣٠ يوم"
+Screen 3: "عندك مهارات AI والمحتوى — جاء وقتها"
+Screen 4: 3 cards: [٣٠ يوم] [مدرب AI] [حرية مالية]
+Screen 5: "مستعد؟" + [ابدأ اليوم الأول 🚀]
+Full confetti + XP animation on start.
+
+=================================================================
+=== DATA PERSISTENCE (localStorage) ===
+=================================================================
+
+rafeeq_v2_day: number (1-30)
+rafeeq_v2_habits_{day}: {[habitId]: {done: bool, note: string}}
+rafeeq_v2_bad_habits_{day}: {[habitId]: bool}
+rafeeq_v2_journal_{day}: {q1,q2,q3,mood,energy,ai_response}
+rafeeq_v2_chat: [{role, content, timestamp, mode}] last 50
+rafeeq_v2_xp: number
+rafeeq_v2_streak: number
+rafeeq_v2_last_active: date string
+rafeeq_v2_social_log: [{date, hours}] 14 days
+rafeeq_v2_focus_sessions: [{date, duration, task, stars, note}]
+rafeeq_v2_spin_last: date string
+rafeeq_v2_mystery_boxes: [{date, content_type, opened: bool}]
+rafeeq_v2_badges: string[] (earned badge IDs)
+rafeeq_v2_level: number
+rafeeq_v2_saved_quotes: [{text, timestamp}]
+rafeeq_v2_ideas: [{text, source, rating, timestamp}]
+rafeeq_v2_vision: {goal_sar, first_riyal_date, dream_life}
+rafeeq_v2_analytics: [{day, score, mood, energy, social, focus}]
+rafeeq_v2_swipe_progress: {[cardId]: 'accepted'|'working'}
+rafeeq_v2_feed_saved: string[] (saved feed card IDs)
+rafeeq_v2_combo: {current, max_today}
+rafeeq_v2_morning_done: {[day]: bool}
+rafeeq_v2_evening_done: {[day]: bool}
+rafeeq_v2_boss_hp: {[day]: number}
+rafeeq_v2_onboarded: bool
+
+=================================================================
+=== CLAUDE API SETUP ===
+=================================================================
+
+Key: VITE_ANTHROPIC_API_KEY in .env
+Model: claude-sonnet-4-20250514
+Max tokens: 
+  - Chat: 600
+  - Journal analysis: 120
+  - Evening review response: 150
+  - Feed card generation: 800 (batch 10)
+  - Idea generation: 300
+  - Crisis response: 200
+
+Always inject context object before system prompt.
+Full conversation history (last 50 msgs).
+Typing indicator: animated gold dots.
+Error messages in Arabic (as listed above).
+
+=================================================================
+=== MICRO-INTERACTION STANDARDS ===
+=================================================================
+
+EVERY tap must have a response within 16ms (no lag).
+Framer Motion required on:
+- All page transitions (slide direction based on tab position)
+- All checkbox interactions (pulse + ripple)
+- XP earned (float-up number animation)
+- Badge unlock (full-screen celebration)
+- Streak milestone (fire pulse)
+- Combo activation (edge flash)
+- Boss HP depletion (shake + flash)
+- Spin wheel (physics deceleration)
+- Mystery box opening (3-second sequence)
+- Score circle fill (smooth, real-time)
+- Card swipe (physics drag + throw)
+
+Sound design notes (for HTML Audio API implementation):
+- Checkbox check: soft "tick" (440hz, 50ms, low volume)
+- XP earned: rising "ding" (two-tone, 200ms)
+- Badge unlock: celebration chord (4 notes, 1.5s)
+- Streak broken: soft "whoosh" (not punishing)
+- Boss killed: satisfying "crack" + "boom"
+- Combo start: building "woosh"
+
+=================================================================
+=== QUALITY BAR ===
+=================================================================
+
+This app competes with Instagram and TikTok for TIME.
+Every screen must pass the "Why would I stay here?" test.
+If a screen has no interaction, no reward, no surprise —
+it must be redesigned.
+
+The user should think "let me just check one more thing"
+100+ times per session — but every "one more thing" 
+moves them toward financial freedom, not away from it.
+
+رفيق is the friend the user never had.
+The app is the environment he needs but doesn't have.
+Build it like his freedom depends on it — because it does.
