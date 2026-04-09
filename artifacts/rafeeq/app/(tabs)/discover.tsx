@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import * as ExpoClipboard from "expo-clipboard";
 import {
   Animated,
-  Clipboard,
   Dimensions,
   FlatList,
   StyleSheet,
@@ -336,7 +336,7 @@ export default function DiscoverScreen() {
   }, []);
 
   const handleCopy = useCallback((text: string) => {
-    Clipboard.setString(text);
+    ExpoClipboard.setStringAsync(text);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, []);
 
