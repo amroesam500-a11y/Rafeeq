@@ -6,6 +6,10 @@ import { Platform, StyleSheet, View } from "react-native";
 
 import { useColors } from "@/hooks/useColors";
 
+const IS_ANDROID = Platform.OS === "android";
+const TAB_HEIGHT = IS_ANDROID ? 60 : 70;
+const TAB_PADDING_BOTTOM = IS_ANDROID ? 6 : 10;
+
 function ClassicTabLayout() {
   const colors = useColors();
   const isIOS = Platform.OS === "ios";
@@ -22,8 +26,17 @@ function ClassicTabLayout() {
           borderTopWidth: 0,
           borderTopColor: "transparent",
           elevation: 0,
-          height: 70,
-          paddingBottom: 10,
+          height: TAB_HEIGHT,
+          paddingBottom: TAB_PADDING_BOTTOM,
+          paddingTop: IS_ANDROID ? 4 : 0,
+        },
+        tabBarLabelStyle: {
+          fontFamily: "Cairo_400Regular",
+          fontSize: IS_ANDROID ? 10 : 11,
+          marginTop: IS_ANDROID ? 0 : 2,
+        },
+        tabBarIconStyle: {
+          marginBottom: IS_ANDROID ? 0 : -2,
         },
         tabBarBackground: () =>
           isIOS ? (
@@ -50,42 +63,42 @@ function ClassicTabLayout() {
         name="index"
         options={{
           title: "الرئيسية",
-          tabBarIcon: ({ color }) => <Feather name="home" size={22} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name="home" size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="discover"
         options={{
           title: "اكتشف",
-          tabBarIcon: ({ color }) => <Feather name="compass" size={22} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name="compass" size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="focus"
         options={{
           title: "التركيز",
-          tabBarIcon: ({ color }) => <Feather name="target" size={22} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name="target" size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="chat"
         options={{
           title: "رفيق",
-          tabBarIcon: ({ color }) => <Feather name="message-circle" size={22} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name="message-circle" size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="habits"
         options={{
           title: "العادات",
-          tabBarIcon: ({ color }) => <Feather name="check-square" size={22} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name="check-square" size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="mindset"
         options={{
           title: "ذهنيتي",
-          tabBarIcon: ({ color }) => <Feather name="zap" size={22} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name="zap" size={20} color={color} />,
         }}
       />
     </Tabs>

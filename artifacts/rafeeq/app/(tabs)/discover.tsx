@@ -391,7 +391,7 @@ export default function DiscoverScreen() {
         showsVerticalScrollIndicator={false}
         snapToAlignment="start"
         decelerationRate="fast"
-        contentContainerStyle={{ padding: 12, gap: 12 }}
+        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 100 }}
         onEndReachedThreshold={0.5}
         onEndReached={handleEndReached}
         ListFooterComponent={

@@ -15,25 +15,41 @@ interface Message {
   content: string;
 }
 
+const OFFLINE_RESPONSES = [
+  "أنت في وضع أوفلاين الآن. رفيق محتاج إنترنت للتحدث معك، لكن كل العادات والتركيز والعقلية تشتغل بدون نت! 💪",
+  "ما في اتصال بالإنترنت. جرّب تشغّل مهمة تركيز أو راجع عاداتك — كل شيء يشتغل أوفلاين. 🎯",
+  "رفيق غير متاح بدون إنترنت، لكن أنت تتحكم في نفسك! راجع يومك في تبويب العادات. 🔥",
+];
+
+function getOfflineResponse(): string {
+  return OFFLINE_RESPONSES[Math.floor(Math.random() * OFFLINE_RESPONSES.length)];
+}
+
 export async function callClaude(
   messages: Message[],
   systemPrompt: string,
   maxTokens = 600
 ): Promise<string> {
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
     const response = await fetch(`${BASE_URL}/claude/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-rafeeq-key": APP_KEY },
       body: JSON.stringify({ messages, systemPrompt, maxTokens }),
+      signal: controller.signal,
     });
-    if (!response.ok) {
-      throw new Error("Server error");
-    }
+    clearTimeout(timeout);
+    if (!response.ok) throw new Error("Server error");
     const data = await response.json() as { content: string; error?: string };
     if (data.error) throw new Error(data.error);
     return data.content;
-  } catch {
-    return "عذراً أخي، ما قدرت أوصل لرفيق الحين. تحقق من الإنترنت وحاول مرة ثانية.";
+  } catch (err: unknown) {
+    const isNetworkError =
+      err instanceof TypeError ||
+      (err instanceof DOMException && err.name === "AbortError");
+    if (isNetworkError) return getOfflineResponse();
+    return "عذراً أخي، صار خطأ غير متوقع. حاول مرة ثانية. 🙏";
   }
 }
 

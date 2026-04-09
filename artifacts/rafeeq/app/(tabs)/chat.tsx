@@ -15,6 +15,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
 import { useColors } from "@/hooks/useColors";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useRafeeq } from "@/context/RafeeqContext";
 import { Storage } from "@/services/storage";
 import { buildSystemPrompt, callClaude } from "@/services/claude";
@@ -109,6 +110,7 @@ function MessageBubble({ msg, onSaveQuote }: { msg: Message; onSaveQuote?: (text
 export default function ChatScreen() {
   const colors = useColors();
   const rafeeq = useRafeeq();
+  const isOnline = useOnlineStatus();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -242,7 +244,15 @@ export default function ChatScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={80}>
+      {!isOnline && (
+        <View style={{ backgroundColor: "#2a1a0a", paddingVertical: 6, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Feather name="wifi-off" size={13} color="#c8a84b" />
+          <Text style={{ color: "#c8a84b", fontSize: 12, fontFamily: "Cairo_400Regular", flex: 1 }}>
+            وضع أوفلاين — رفيق AI غير متاح حالياً
+          </Text>
+        </View>
+      )}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={Platform.OS === "android" ? 0 : 80}>
         {/* Header */}
         <View style={[styles.chatHeader, { borderBottomColor: colors.border }]}>
           <View>
