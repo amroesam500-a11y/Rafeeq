@@ -1,9 +1,9 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
+  Clipboard,
   Dimensions,
   FlatList,
-  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
 import { FEED_CARDS_STATIC } from "@/constants/data";
 import { Storage } from "@/services/storage";
+import { generateFeedCards } from "@/services/claude";
 import type {
   FeedCard,
   QuoteCard,
@@ -192,11 +193,13 @@ function FullscreenCard({
   saved,
   onSave,
   onAddIdea,
+  onCopy,
 }: {
   card: FeedCard;
   saved: boolean;
   onSave: (id: string) => void;
   onAddIdea: (text: string) => void;
+  onCopy: (text: string) => void;
 }) {
   const colors = useColors();
   const accent = CARD_TYPE_ACCENT[card.type];
@@ -210,6 +213,23 @@ function FullscreenCard({
     onSave(card.id);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }, [card.id, onSave, scale]);
+
+  const getCardText = useCallback(() => {
+    if (card.type === "quote") return `"${card.quote}" — ${card.author}`;
+    if (card.type === "ai_tip") return card.tip;
+    if (card.type === "mindset_flip") return `${card.old} ↓ ${card.newBelief}`;
+    if (card.type === "micro_challenge") return card.challenge;
+    if (card.type === "story") return card.story;
+    if (card.type === "income_idea") return `${card.title}: ${card.idea}`;
+    if (card.type === "tool_spotlight") return `${card.toolName}: ${card.what}`;
+    if (card.type === "power_question") return card.question;
+    if (card.type === "daily_fact") return card.fact;
+    return "";
+  }, [card]);
+
+  const handleCopy = useCallback(() => {
+    onCopy(getCardText());
+  }, [onCopy, getCardText]);
 
   const handleAddIdea = useCallback(() => {
     let text = "";
@@ -240,6 +260,9 @@ function FullscreenCard({
       <View style={[styles.cardHeader, { borderBottomColor: colors.border }]}>
         <Text style={[styles.typeLabel, { color: accent }]}>{CARD_TYPE_LABEL[card.type]}</Text>
         <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
+          <TouchableOpacity onPress={handleCopy} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Feather name="copy" size={20} color={colors.textMuted} />
+          </TouchableOpacity>
           {canAddIdea && (
             <TouchableOpacity onPress={handleAddIdea} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
               <Feather name="plus-circle" size={22} color={colors.textMuted} />
@@ -260,8 +283,13 @@ function FullscreenCard({
 export default function DiscoverScreen() {
   const colors = useColors();
   const [saved, setSaved] = useState<string[]>([]);
-  const [cards] = useState<FeedCard[]>(FEED_CARDS_STATIC as FeedCard[]);
+  const [cards, setCards] = useState<FeedCard[]>(FEED_CARDS_STATIC as FeedCard[]);
+  const [generating, setGenerating] = useState(false);
   const flatRef = useRef<FlatList>(null);
+
+  useEffect(() => {
+    Storage.getFeedSaved().then(s => setSaved(s));
+  }, []);
 
   const handleSave = useCallback(async (id: string) => {
     setSaved(prev => {
@@ -269,6 +297,7 @@ export default function DiscoverScreen() {
       Storage.setFeedSaved(next);
       return next;
     });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }, []);
 
   const handleAddIdea = useCallback(async (text: string) => {
@@ -277,11 +306,44 @@ export default function DiscoverScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, []);
 
+  const handleCopy = useCallback((text: string) => {
+    Clipboard.setString(text);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }, []);
+
+  const loadMoreCards = useCallback(async () => {
+    if (generating) return;
+    setGenerating(true);
+    try {
+      const raw = await generateFeedCards(cards.length);
+      let newCards: FeedCard[] = [];
+      const match = raw.match(/\[[\s\S]*\]/);
+      if (match) {
+        try {
+          newCards = JSON.parse(match[0]) as FeedCard[];
+        } catch {}
+      }
+      if (newCards.length > 0) {
+        setCards(prev => [...prev, ...newCards]);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    } catch {}
+    setGenerating(false);
+  }, [generating, cards.length]);
+
+  const handleEndReached = useCallback(() => {
+    if (cards.length >= 40) {
+      loadMoreCards();
+    }
+  }, [cards.length, loadMoreCards]);
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <View style={[styles.topBar, { borderBottomColor: colors.border }]}>
         <Text style={[styles.pageTitle, { color: colors.gold }]}>اكتشف 🧭</Text>
-        <Text style={[styles.pageSubtitle, { color: colors.textSecondary }]}>مرر للأعلى للمزيد</Text>
+        <Text style={[styles.pageSubtitle, { color: colors.textSecondary }]}>
+          {generating ? "رفيق يصنع محتوى جديد..." : "مرر للأعلى للمزيد"}
+        </Text>
       </View>
       <FlatList
         ref={flatRef}
@@ -293,6 +355,7 @@ export default function DiscoverScreen() {
             saved={saved.includes(item.id)}
             onSave={handleSave}
             onAddIdea={handleAddIdea}
+            onCopy={handleCopy}
           />
         )}
         pagingEnabled
@@ -300,7 +363,16 @@ export default function DiscoverScreen() {
         snapToAlignment="start"
         decelerationRate="fast"
         contentContainerStyle={{ padding: 12, gap: 12 }}
-        onEndReachedThreshold={0.3}
+        onEndReachedThreshold={0.5}
+        onEndReached={handleEndReached}
+        ListFooterComponent={
+          generating ? (
+            <View style={{ height: CARD_HEIGHT, alignItems: "center", justifyContent: "center" }}>
+              <Text style={{ color: colors.gold, fontSize: 28 }}>✨</Text>
+              <Text style={{ color: colors.textMuted, marginTop: 12 }}>رفيق يصنع محتوى جديد لك...</Text>
+            </View>
+          ) : null
+        }
       />
     </SafeAreaView>
   );

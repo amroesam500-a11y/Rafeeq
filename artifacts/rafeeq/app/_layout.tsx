@@ -1,13 +1,13 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
-import { I18nManager, Platform } from "react-native";
+import { I18nManager } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { RafeeqProvider } from "@/context/RafeeqContext";
+import { RafeeqProvider, useRafeeq } from "@/context/RafeeqContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -16,6 +16,17 @@ if (!I18nManager.isRTL) {
 }
 
 function RootLayoutNav() {
+  const { onboarded, loading } = useRafeeq();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (loading) return;
+    SplashScreen.hideAsync();
+    if (!onboarded) {
+      router.replace("/onboarding");
+    }
+  }, [loading, onboarded]);
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
@@ -25,10 +36,6 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  useEffect(() => {
-    SplashScreen.hideAsync();
-  }, []);
-
   return (
     <SafeAreaProvider>
       <ErrorBoundary>

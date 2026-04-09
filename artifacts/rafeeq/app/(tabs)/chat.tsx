@@ -58,10 +58,20 @@ function TypingIndicator() {
   );
 }
 
-function MessageBubble({ msg }: { msg: Message }) {
+function MessageBubble({ msg, onSaveQuote }: { msg: Message; onSaveQuote?: (text: string) => void }) {
   const colors = useColors();
   const isUser = msg.role === "user";
   const time = new Date(msg.timestamp).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+  const [saved, setSaved] = useState(false);
+
+  const handleLongPress = useCallback(() => {
+    if (!isUser && onSaveQuote) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      onSaveQuote(msg.content);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    }
+  }, [isUser, msg.content, onSaveQuote]);
 
   return (
     <View style={[styles.messageRow, isUser ? styles.userRow : styles.assistantRow]}>
@@ -71,18 +81,25 @@ function MessageBubble({ msg }: { msg: Message }) {
         </View>
       )}
       <View style={{ maxWidth: "78%" }}>
-        <View
-          style={[
-            styles.bubble,
-            isUser
-              ? [styles.userBubble, { backgroundColor: colors.goldGlow, borderColor: colors.gold }]
-              : [styles.assistantBubble, { backgroundColor: colors.surface2, borderColor: colors.border }],
-          ]}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onLongPress={handleLongPress}
+          delayLongPress={400}
         >
-          <Text style={[styles.bubbleText, { color: isUser ? colors.gold : colors.textPrimary }]}>
-            {msg.content}
-          </Text>
-        </View>
+          <View
+            style={[
+              styles.bubble,
+              isUser
+                ? [styles.userBubble, { backgroundColor: colors.goldGlow, borderColor: colors.gold }]
+                : [styles.assistantBubble, { backgroundColor: colors.surface2, borderColor: saved ? colors.gold : colors.border }],
+            ]}
+          >
+            <Text style={[styles.bubbleText, { color: isUser ? colors.gold : colors.textPrimary }]}>
+              {msg.content}
+            </Text>
+          </View>
+        </TouchableOpacity>
+        {saved && <Text style={{ color: colors.gold, fontSize: 11, textAlign: "right", marginTop: 2 }}>✓ حُفظ في اقتباساتك</Text>}
         <Text style={[styles.timeText, { color: colors.textMuted, textAlign: isUser ? "left" : "right" }]}>{time}</Text>
       </View>
     </View>
@@ -168,6 +185,12 @@ export default function ChatScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [input, loading, messages, mode, rafeeq, scrollToBottom]);
 
+  const saveQuote = useCallback(async (text: string) => {
+    const quotes = await Storage.getSavedQuotes();
+    const updated = [{ text, timestamp: Date.now() }, ...quotes].slice(0, 50);
+    await Storage.setSavedQuotes(updated);
+  }, []);
+
   const clearChat = useCallback(async () => {
     const welcome: Message = {
       role: "assistant",
@@ -220,7 +243,7 @@ export default function ChatScreen() {
           ref={flatRef}
           data={messages}
           keyExtractor={(_, i) => i.toString()}
-          renderItem={({ item }) => <MessageBubble msg={item} />}
+          renderItem={({ item }) => <MessageBubble msg={item} onSaveQuote={saveQuote} />}
           contentContainerStyle={{ padding: 16, paddingBottom: 8 }}
           showsVerticalScrollIndicator={false}
           onLayout={scrollToBottom}
